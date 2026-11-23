@@ -746,25 +746,25 @@ export default function QueuePage({ session }: { session: DialerSession }) {
                   {filterLabel(f)} <span className="tabnum opacity-60">{availableCounts[f]}</span>
                 </button>
               ))}
-              <div className="relative hidden shrink-0 sm:block">
-                <button type="button" aria-label="More available status filters" aria-haspopup="menu" aria-expanded={availableFiltersOpen}
-                  data-testid="button-more-available-filters" onClick={() => setAvailableFiltersOpen(open => !open)}
-                  className="press grid h-9 w-9 place-items-center rounded-full border border-border bg-card hover:bg-secondary">
-                  <MoreVertical className="h-4 w-4" />
-                </button>
-                {availableFiltersOpen && (
-                  <div role="menu" aria-label="More available status filters" className="absolute right-0 top-11 z-40 min-w-52 rounded-xl border border-border bg-card p-1.5 shadow-lg">
-                    {desktopOverflowFilters.map((f) => (
-                      <button key={`available-overflow-${f}`} type="button" role="menuitem" data-testid={`button-available-filter-${f.toLowerCase()}-more`}
-                        onClick={() => { setAvailableFilter(f); setAvailableFiltersOpen(false); }}
-                        className={cn("flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-secondary",
-                          availableFilter === f && "bg-secondary")}>
-                        {filterLabel(f)} <span className="tabnum ml-3 opacity-60">{availableCounts[f]}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+            </div>
+            <div className="relative hidden shrink-0 sm:block">
+              <button type="button" aria-label="More available status filters" aria-haspopup="menu" aria-expanded={availableFiltersOpen}
+                data-testid="button-more-available-filters" onClick={() => setAvailableFiltersOpen(open => !open)}
+                className="press grid h-9 w-9 place-items-center rounded-full border border-border bg-card hover:bg-secondary">
+                <MoreVertical className="h-4 w-4" />
+              </button>
+              {availableFiltersOpen && (
+                <div role="menu" aria-label="More available status filters" className="absolute right-0 top-11 z-40 min-w-52 rounded-xl border border-border bg-card p-1.5 shadow-lg">
+                  {desktopOverflowFilters.map((f) => (
+                    <button key={`available-overflow-${f}`} type="button" role="menuitem" data-testid={`button-available-filter-${f.toLowerCase()}-more`}
+                      onClick={() => { setAvailableFilter(f); setAvailableFiltersOpen(false); }}
+                      className={cn("flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-secondary",
+                        availableFilter === f && "bg-secondary")}>
+                      {filterLabel(f)} <span className="tabnum ml-3 opacity-60">{availableCounts[f]}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
