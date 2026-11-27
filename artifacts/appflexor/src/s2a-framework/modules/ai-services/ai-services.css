@@ -371,7 +371,7 @@
 .ais-agent-actions {
     display: flex;
     gap: 0.1rem;
-    opacity: 0;
+    opacity: 1;
     transition: opacity 0.13s;
     flex-shrink: 0;
 }
@@ -538,7 +538,7 @@
 .ais-task-actions {
     display: flex;
     gap: 0.1rem;
-    opacity: 0;
+    opacity: 1;
     transition: opacity 0.13s;
     flex-shrink: 0;
 }

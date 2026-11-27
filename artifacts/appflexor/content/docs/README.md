@@ -53,5 +53,5 @@ Manage platform configuration and security for controlled execution.
 |---|---|
 | [People and Organizations](administrate/users.md) | Manage user accounts, group memberships, and organizational structures |
 | [User Experience](administrate/websites.md) | Configure dynamic Menus and Pages to show Tasks, Data, Charts and Reports with authorizations |
-| [Knowledge Base](administrate/content.md) | Create web content, posts and digital assets for internal and external audiences |
+| [Web Content](administrate/content.md) | Create web content, posts and digital assets for internal and external audiences |
 | [Subscription](administrate/subscription.md) | Manage billing, subscriptions, and payment processing |

@@ -195,7 +195,7 @@ const PANELS = [
             },
             {
                 icon: "fa-solid fa-file-alt",
-                label: "Knowledge Base",
+                label: "Web Content",
                 route: "/content-management",
                 description: "Create web content, posts and digital assets for internal and external audiences"
             },

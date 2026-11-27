@@ -43,7 +43,7 @@ export const DOC_MANIFEST = [
         docs: [
             { title: "People and Organizations", slug: "users", excerpt: "Manage user accounts, group memberships, and organizational structures" },
             { title: "User Experience", slug: "websites", excerpt: "Configure dynamic Menus and Pages to show Tasks, Data, Charts and Reports with authorizations" },
-            { title: "Knowledge Base", slug: "content", excerpt: "Create web content, posts and digital assets for internal and external audiences" },
+            { title: "Web Content", slug: "content", excerpt: "Create web content, posts and digital assets for internal and external audiences" },
             { title: "Subscription", slug: "subscription", excerpt: "Manage billing, subscriptions, and payment processing" },
         ],
     },
