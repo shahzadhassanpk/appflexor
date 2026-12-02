@@ -162,16 +162,16 @@ export default function SlaBadge({ instance, compact = false }) {
     }
 
     return (
-        <section className="bg-slate-50" aria-labelledby={`process-sla-${instance?.id || "instance"}`}>
-            <span id={`process-sla-${instance?.id || "instance"}`} className="mb-3 d-flex items-center text-sm font-bold text-slate-900">
+        <section className="-mx-4 rounded-lg bg-slate-50 px-4 py-3" aria-labelledby={`process-sla-${instance?.id || "instance"}`}>
+            <span id={`process-sla-${instance?.id || "instance"}`} className="mb-3 flex items-center whitespace-nowrap text-[13px] font-bold leading-5 tracking-tight text-slate-900">
                 <i className="fa-regular fa-clock mr-1.5 text-slate-900" aria-hidden="true" />Process SLA &amp; Timing
-                <span className={`ml-1.5 inline-flex items-center text-xs font-semibold capitalize ${priority === "high" ? "text-red-600" : priority === "low" ? "text-emerald-600" : "text-amber-600"}`}><i className="fa-solid fa-flag mr-1 text-[10px] mt-2" aria-hidden="true" />{priority}</span>
+                <span className={`ml-1.5 inline-flex items-center whitespace-nowrap text-xs font-semibold capitalize ${priority === "high" ? "text-red-600" : priority === "low" ? "text-emerald-600" : "text-amber-600"}`}><i className="fa-solid fa-flag mr-1 text-[10px]" aria-hidden="true" />{priority}</span>
             </span>
-            <dl className="grid grid-cols-[88px_1fr] gap-x-3 gap-y-2.5 text-xs">
-                <dt className="font-medium text-slate-500">Start Date</dt><dd className="text-slate-900">{formatDate(sla.startDate)}</dd>
-                <dt className="font-medium text-slate-500">SLA Due</dt><dd className="text-slate-900">{formatDate(sla.deadline)}</dd>
-                <dt className="font-medium text-slate-500">Time Left</dt><dd className={`font-bold ${urgency === "high" ? "text-red-600" : urgency === "medium" ? "text-amber-600" : "text-emerald-600"}`}>{sla.timeLeft}</dd>
-                <dt className="font-medium text-slate-500">Elapsed Time</dt><dd className="text-slate-900">{sla.elapsedTime}</dd>
+            <dl className="grid grid-cols-[88px_max-content] gap-x-3 gap-y-2.5 whitespace-nowrap text-[12px] leading-5">
+                <dt className="font-semibold text-slate-500">Start Date</dt><dd className="font-medium text-slate-900">{formatDate(sla.startDate)}</dd>
+                <dt className="font-semibold text-slate-500">SLA Due</dt><dd className="font-medium text-slate-900">{formatDate(sla.deadline)}</dd>
+                <dt className="font-semibold text-slate-500">Time Left</dt><dd className={`font-bold ${urgency === "high" ? "text-red-600" : urgency === "medium" ? "text-amber-600" : "text-emerald-600"}`}>{sla.timeLeft}</dd>
+                <dt className="font-semibold text-slate-500">Elapsed Time</dt><dd className="font-medium text-slate-900">{sla.elapsedTime}</dd>
             </dl>
         </section>
     );

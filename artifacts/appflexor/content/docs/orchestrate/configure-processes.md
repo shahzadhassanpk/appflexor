@@ -129,6 +129,46 @@ Make sure you have:
 
 ---
 
+## SLA Configuration
+
+Configure the process SLA under the process map's urgency settings. Each urgency level defines the target completion time used for Inbox and Process Monitor calculations:
+
+| Level | Default target |
+|---|---:|
+| **High** | 24 hours |
+| **Medium** | 72 hours |
+| **Low** | 7 days |
+
+For each level, set a positive **SLA Value** and choose either **hours** or **days**. The selected level is used when a user starts the process. The SLA due time is calculated from the process start time plus the configured duration. The monitor shows the resulting **SLA Due**, **Time Left**, and **Elapsed Time** after the process variables have loaded.
+
+> ℹ️ The SLA is calculated from the process start time. Changing the process map later does not recalculate an existing instance's deadline; start a new instance to apply the updated configuration.
+
+## Process Variables Used for SLA Tracking
+
+When a process is started from Inbox, Appflexor writes the selected SLA configuration to the process instance as typed Camunda variables:
+
+| Variable | Type | Purpose |
+|---|---|---|
+| `priority` | `String` | The selected urgency level: `High`, `Medium`, or `Low`. |
+| `slaLevels` | `Json` | The complete configured SLA map for all urgency levels. |
+| `requestor` | `String` | The username of the user who started the process. |
+
+The `slaLevels` JSON value has this shape:
+
+```json
+{
+  "High": { "slaValue": 24, "slaUnit": "hours" },
+  "Medium": { "slaValue": 72, "slaUnit": "hours" },
+  "Low": { "slaValue": 7, "slaUnit": "days" }
+}
+```
+
+`priority` selects the matching entry from `slaLevels`. For example, if `priority` is `Low`, the monitor adds 7 days to the process start time. The start form may also write business variables such as `status`; these are separate from the SLA variables and do not replace `priority` or `slaLevels`.
+
+Keep `slaLevels` as a JSON object with numeric `slaValue` and a supported `slaUnit`. Do not store the form-field schema or editor metadata as the variable value, because it cannot be used to calculate an SLA deadline.
+
+---
+
 ## Best Practices
 
 - **Build the reference structure first.** Create Business Areas, Governing Bodies, and Categories before mapping processes.

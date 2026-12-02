@@ -15,6 +15,11 @@ import { BPM_API_URL } from "../CamundaConfig";
 
 const PROCESS_URGENCY_LEVELS = ["High", "Medium", "Low"];
 const DEFAULT_PROCESS_SLA_LEVEL = "Low";
+const DEFAULT_PROCESS_URGENCY_LEVELS = {
+    High: { slaValue: 24, slaUnit: "hours" },
+    Medium: { slaValue: 72, slaUnit: "hours" },
+    Low: { slaValue: 7, slaUnit: "days" },
+};
 
 function getProcessUrgencyLevels(value) {
     let parsedValue = value;
@@ -25,29 +30,23 @@ function getProcessUrgencyLevels(value) {
         try {
             parsedValue = JSON.parse(parsedValue);
         } catch {
-            return null;
+            return { ...DEFAULT_PROCESS_URGENCY_LEVELS };
         }
     }
 
     const levels = parsedValue?.urgencyLevels || parsedValue;
-    if (!levels || typeof levels !== "object") return null;
+    if (!levels || typeof levels !== "object") return { ...DEFAULT_PROCESS_URGENCY_LEVELS };
 
     const normalizedLevels = {};
     PROCESS_URGENCY_LEVELS.forEach(level => {
         const slaValue = Number.parseInt(levels?.[level]?.slaValue, 10);
         const slaUnit = levels?.[level]?.slaUnit;
-        if (
-            Number.isInteger(slaValue) &&
-            slaValue > 0 &&
-            ["hours", "days"].includes(slaUnit)
-        ) {
-            normalizedLevels[level] = { slaValue, slaUnit };
-        }
+        normalizedLevels[level] = Number.isInteger(slaValue) && slaValue > 0 && ["hours", "days"].includes(slaUnit)
+            ? { slaValue, slaUnit }
+            : DEFAULT_PROCESS_URGENCY_LEVELS[level];
     });
 
-    return Object.keys(normalizedLevels).length > 0
-        ? normalizedLevels
-        : null;
+    return normalizedLevels;
 }
 
 function getDefaultProcessSlaLevel(urgencyLevels) {

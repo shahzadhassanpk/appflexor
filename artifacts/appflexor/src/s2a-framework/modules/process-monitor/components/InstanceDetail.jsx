@@ -27,6 +27,7 @@ export default function InstanceDetail({ instance, selectedTaskId, onClose, onRe
     const [tab, setTab] = useState(selectedTaskId ? "User Tasks" : "Variables");
     const [diagramError, setDiagramError] = useState("");
     const [variables, setVariables] = useState({});
+    const [slaVariablesLoading, setSlaVariablesLoading] = useState(false);
     const [tasks, setTasks] = useState([]);
     const [instanceJobs, setInstanceJobs] = useState([]);
     const [tabRefresh, setTabRefresh] = useState(0);
@@ -117,15 +118,46 @@ export default function InstanceDetail({ instance, selectedTaskId, onClose, onRe
     }
 
     useEffect(() => {
+        let active = true;
         setTab(selectedTaskId ? "User Tasks" : "Variables");
         setVariables(instance?.variables || {});
+        setSlaVariablesLoading(Boolean(instance?.id));
         setTasks([]);
         setInstanceJobs([]);
         setExternalTasks([]);
         setExternalTasksLoading(false);
         identityDirectoryRef.current = null;
         definitionCandidatesRef.current = null;
+        if (instance?.id) {
+            camundaApi.getInstanceVariables(instance.id)
+                .then(value => {
+                    if (active) setVariables(value || {});
+                })
+                .catch(() => {
+                    // Keep any variables supplied with the selected instance.
+                })
+                .finally(() => {
+                    if (active) setSlaVariablesLoading(false);
+                });
+        }
+        return () => { active = false; };
     }, [instance, selectedTaskId]);
+
+    function hasSlaConfiguration(value = {}) {
+        const priority = value.priority || value.Priority;
+        const slaLevels = value.slaLevels || value.sla_levels;
+        const rawLevels = slaLevels?.value ?? slaLevels;
+        let parsedLevels = rawLevels;
+        if (typeof parsedLevels === "string") {
+            try { parsedLevels = JSON.parse(parsedLevels); } catch { return false; }
+        }
+        const levels = parsedLevels?.urgencyLevels || parsedLevels;
+        const hasValidLevel = ["High", "Medium", "Low"].some(level => {
+            const config = levels?.[level];
+            return Number(config?.slaValue) > 0 && ["hours", "days"].includes(config?.slaUnit);
+        });
+        return Boolean(priority?.value ?? priority) && hasValidLevel;
+    }
 
     useEffect(() => {
         if (!instance) return undefined;
@@ -428,7 +460,7 @@ export default function InstanceDetail({ instance, selectedTaskId, onClose, onRe
             </div>
         </header>
         <div className="grid min-h-[calc(100vh-65px)] lg:grid-cols-[300px_1fr]">            
-            <aside className="border-b border-slate-200 bg-white p-4 lg:border-b-0 lg:border-r"><div className="mb-5"><SlaBadge instance={instance} /></div><dl className="space-y-4 text-sm"><Meta label="Instance ID" value={instance.id} /><Meta label="Business Key" value={instance.businessKey || "—"} /><Meta label="Definition Version" value={instance.definition?.version || "—"} /><Meta label="Definition ID" value={instance.definitionId} /><Meta label="Definition Key" value={instance.definition?.key || "—"} /><Meta label="Definition Name" value={instance.definitionName || "—"} /><Meta label="Tenant ID" value={instance.tenantId || "—"} /><Meta label="Deployment ID" value={instance.definition?.deploymentId || "—"} /></dl></aside>
+            <aside className="border-b border-slate-200 bg-white p-4 lg:border-b-0 lg:border-r"><div className="mb-5">{!slaVariablesLoading && hasSlaConfiguration(variables) && <SlaBadge instance={{ ...instance, variables }} />}</div><dl className="space-y-4 text-sm"><Meta label="Instance ID" value={instance.id} /><Meta label="Business Key" value={instance.businessKey || "—"} /><Meta label="Definition Version" value={instance.definition?.version || "—"} /><Meta label="Definition ID" value={instance.definitionId} /><Meta label="Definition Key" value={instance.definition?.key || "—"} /><Meta label="Definition Name" value={instance.definitionName || "—"} /><Meta label="Tenant ID" value={instance.tenantId || "—"} /><Meta label="Deployment ID" value={instance.definition?.deploymentId || "—"} /></dl></aside>
             <main className="min-w-0 bg-white"><div className="h-[360px] border-b border-slate-200 sm:h-[460px]">{diagramError ? <div className="grid h-full place-items-center text-sm text-red-600">{diagramError}</div> : <div ref={containerRef} className="h-full w-full" />}</div>
                 <div className="sticky top-[65px] z-10 flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3" role="tablist">{TABS.map(item => <button key={item} type="button" onClick={() => setTab(item)} className={`shrink-0 border-b-2 px-4 py-3 text-sm font-semibold ${tab === item ? "border-indigo-600 text-indigo-600" : "border-transparent text-slate-500"}`}>{item}</button>)}</div>
                 <div className="p-4">{operationError && <div role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{operationError}</div>}{tab === "Variables" && <VariableManager variables={variables} busy={busy} onSave={saveVariable} onDelete={deleteVariable} />}{tab === "Incidents" && <List rows={incidents} empty="No open incidents." render={item => item.exceptionMessage || "Job retries exhausted"} />}{tab === "User Tasks" && <TaskManager tasks={tasks} busy={busy} onAssign={assignTask} onUpdateCandidates={updateTaskCandidates} onOpenForm={task => { setTaskForm(task); setTaskFormKey(task.formKey || task.form_key || ""); loadFormList(); }} />}{tab === "Jobs" && <JobTable rows={instanceJobs} onRetry={job => { setRetryCount(1); setRetryTarget(job); }} />}{tab === "External Tasks" && <ExternalTaskTable rows={externalTasks} loading={externalTasksLoading} busyId={externalTaskBusyId} onReleaseLock={releaseExternalTaskLock} onRetry={task => { setExternalRetryCount(Math.max(1, Number(task.retries) || 1)); setExternalRetryTarget(task); }} />}</div>

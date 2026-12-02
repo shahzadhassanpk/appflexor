@@ -277,7 +277,7 @@ function StartStepProcessor({
     function normalizeStartVariables(variables = {}) {
         const normalized = { ...variables };
         delete normalized.dueDate;
-        if ((!normalized.priority || !normalized.slaLevels) && slaSelection) {
+        if (slaSelection?.level && slaSelection?.slaLevels) {
             normalized.priority = {
                 value: slaSelection.level,
                 type: "String",
@@ -291,6 +291,7 @@ function StartStepProcessor({
     }
 
     function getDraftSlaVariables() {
+        debugger
         if (!processStartDraft?.process_variables) return null;
         try {
             const variables =

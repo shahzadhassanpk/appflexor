@@ -200,7 +200,9 @@ export const camundaApi = {
     unlockExternalTask: taskId => camundaRequest(`/external-task/${taskId}/unlock`, { method: "POST" }),
     setExternalTaskRetries: (taskId, retries) => camundaRequest(`/external-task/${taskId}/retries`, { method: "PUT", data: { retries } }),
 
-    getInstanceVariables: instanceId => camundaRequest(`/process-instance/${instanceId}/variables?deserializeValue=true`),
+    // Keep JSON variables serialized. Camunda's deserialized JsonNode can be
+    // exposed by the proxy as its internal metadata instead of the JSON value.
+    getInstanceVariables: instanceId => camundaRequest(`/process-instance/${instanceId}/variables?deserializeValues=false`),
     getInstanceVariable: (instanceId, name) => camundaRequest(`/process-instance/${instanceId}/variables/${encodeURIComponent(name)}?deserializeValue=true`),
     getSerializedInstanceVariable: (instanceId, name) => camundaRequest(`/process-instance/${instanceId}/variables/${encodeURIComponent(name)}?deserializeValue=false`),
     getActivityInstances: instanceId => camundaRequest(`/process-instance/${instanceId}/activity-instances`),

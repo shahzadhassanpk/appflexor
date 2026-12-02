@@ -465,13 +465,31 @@ function Processes(props) {
                     serviceKey: "sys.process.all",
                     mode: "formData",
                 },
+                {
+                    serviceParams: "",
+                    dataKey: "processMap",
+                    serviceKey: "process.map",
+                    mode: "formData",
+                },
             ],
         };
         axios
             .post(API_URL + "?service.key=masterKey.tenantData", dataRequest)
             .then(response => {
                 if (response.data.C_STATUS === "SUCCESS") {
-                    setProcessList(response.data.C_DATA.process);
+                    const processes = response.data.C_DATA.process || [];
+                    const processMap = response.data.C_DATA.processMap || [];
+                    const slaByProcessKey = new Map(
+                        processMap
+                            .filter(item => item?.process_key)
+                            .map(item => [String(item.process_key), item.urgency_levels]),
+                    );
+                    setProcessList(processes.map(process => ({
+                        ...process,
+                        urgency_levels:
+                            slaByProcessKey.get(String(process.process_key)) ||
+                            process.urgency_levels,
+                    })));
                 }
             })
             .catch(error => {
