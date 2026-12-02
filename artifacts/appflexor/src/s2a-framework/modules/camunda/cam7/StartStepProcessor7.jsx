@@ -291,7 +291,6 @@ function StartStepProcessor({
     }
 
     function getDraftSlaVariables() {
-        debugger
         if (!processStartDraft?.process_variables) return null;
         try {
             const variables =
