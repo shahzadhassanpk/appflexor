@@ -1035,8 +1035,9 @@ function RenderListView({
         const isOverdue = due < new Date();
         return (
             <span title="Task Due Date" className={`inbox-due-badge ${isOverdue ? "overdue" : ""}`}>
-                Task Due On: <i className="fa-regular fa-calendar" style={{ fontSize: 10 }}></i>
-                {formatDueLabel(task.due_date)}
+                <span className="inbox-due-label">Due On:</span>
+                <i className="fa-regular fa-calendar" aria-hidden="true"></i>
+                <span className="inbox-due-value">{formatDueLabel(task.due_date)}</span>
             </span>
         );
     }
@@ -1046,6 +1047,7 @@ function RenderListView({
         if (dueTimestamp === null) return null;
         const due = new Date(dueTimestamp);
         const isOverdue = due < new Date();
+        if (!isOverdue) return null;
         return (
             <span title={`SLA Due Date ${formatDueLabel(dueTimestamp)}`} className={`inbox-due-badge ${isOverdue ? "overdue" : ""}`}>
                 <i className="fa-solid fa-warning" style={{ fontSize: 11 }}></i> SLA Breach
@@ -1083,10 +1085,18 @@ function RenderListView({
                 </div>
                 {!isCollapsed && tasks.map(currentTask => {
                     const assigneeKey = currentTask.assignee || currentTask.variables?.["assignee"] || "";
-                    const metaText = [
-                        getDisplayName(assigneeKey),
-                        // currentTask?.variables?.subject || currentTask.process_name,
-                    ].filter(Boolean).join(" · ");
+                    const requesterKey = currentTask.requestor ||
+                        currentTask.variables?.requestor ||
+                        currentTask.requester ||
+                        currentTask.variables?.requester ||
+                        currentTask.variables?.requested_by ||
+                        currentTask.createdby ||
+                        currentTask.created_by ||
+                        "";
+                    const taskPeople = [
+                        { label: "Assignee", key: assigneeKey },
+                        { label: "Requester", key: requesterKey },
+                    ].filter(person => person.key);
 
                     return (
                         <div
@@ -1103,28 +1113,42 @@ function RenderListView({
                                 }
                             }}>
                             <div className="col-sm-12 d-flex">
-                                <img
-                                    className="inbox-task-avatar me-2"
-                                    src={getProfileImage(assigneeKey)}
-                                    title={getDisplayName(assigneeKey)}
-                                    onError={e => { e.target.src = "/theme/images/default-user-profile-img.png"; e.target.onerror = null; }}
-                                />
                                 <div className="inbox-task-body">
-                                    <div title="Task Name" className="inbox-task-name">{currentTask.task_name}</div>
-                                    <div title="Process Name" className="inbox-task-process">{currentTask.process_name}</div>
-                                    {/* {metaText && <div className="inbox-task-meta-row">Assigned to: {metaText}</div>} */}
-                                    {data?.use_dynamic === true && parsedOptions.length > 0 &&
-                                        parsedOptions.map(option => (
-                                            <div key={option.id} className="inbox-task-meta-row">
-                                                {option.label}: {currentTask?.variables?.[option.value] || ""}
-                                            </div>
-                                        ))
-                                    }
+                                    <div>
+                                        <div title="Task Name" className="inbox-task-name">{currentTask.task_name}</div>
+                                        <div title="Process Name" className="inbox-task-process">{currentTask.process_name}</div>
+                                        {/* {metaText && <div className="inbox-task-meta-row">Assigned to: {metaText}</div>} */}
+                                        {data?.use_dynamic === true && parsedOptions.length > 0 &&
+                                            parsedOptions.map(option => (
+                                                <div key={option.id} className="inbox-task-meta-row">
+                                                    {option.label}: {currentTask?.variables?.[option.value] || ""}
+                                                </div>
+                                            ))
+                                        }
+                                    </div>
                                     <div className="inbox-task-footer">
                                         {renderDueBadge(currentTask)}
                                         {renderPriorityBadge(currentTask)}
                                         {renderSLADueBadge(currentTask)}
                                     </div>
+                                    {taskPeople.length > 0 && (
+                                        <div className="inbox-task-people">
+                                            {taskPeople.map(person => (
+                                                <div className="inbox-task-person" key={`${person.label}-${person.key}`}>
+                                                    <img
+                                                        className="inbox-task-person-avatar"
+                                                        src={getProfileImage(person.key)}
+                                                        alt=""
+                                                        title={getDisplayName(person.key) || person.key}
+                                                    />
+                                                    <div className="inbox-task-person-info">
+                                                        <span className="inbox-task-person-label">{person.label}</span>
+                                                        <span className="inbox-task-person-name">{getDisplayName(person.key) || person.key}</span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
 
                             </div>

@@ -1,0 +1,1 @@
+docker build --tag=s2a-n8n:latest .

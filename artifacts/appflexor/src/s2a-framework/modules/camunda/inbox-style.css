@@ -466,9 +466,77 @@
 .inbox-task-footer {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     /* justify-content: space-between; */
     margin-top: 5px;
     gap: 6px;
+}
+
+.inbox-task-people {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.inbox-task-person {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.inbox-task-person-avatar {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.inbox-task-person-info {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.inbox-task-person-label {
+    align-self: flex-start;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: var(--secondary-color);
+    color: var(--text-muted);
+    font-size: 9px;
+    line-height: 1.2;
+}
+
+.inbox-task-person-name {
+    max-width: 110px;
+    overflow: hidden;
+    color: var(--font-color);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.inbox-due-label {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.inbox-due-badge > i {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+.inbox-due-value {
+    color: var(--font-color);
+    font-size: 12px;
+    font-weight: 600;
 }
 
 /* Due date badge */
@@ -478,10 +546,12 @@
     gap: 4px;
     font-size: 13px;
     color: var(--text-muted);
-    background: var(--secondary-color);
+    /* background: var(--secondary-color); */
     /* border: 1px solid var(--border-color); */
     /* border-radius: 4px; */
-    padding: 2px 7px;
+    padding: 2px 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .inbox-due-badge.overdue {
