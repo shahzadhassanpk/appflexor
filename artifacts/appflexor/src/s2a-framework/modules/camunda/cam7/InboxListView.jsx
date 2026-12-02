@@ -936,13 +936,6 @@ function RenderListView({
         setExpandedProcessDescriptionId("");
         setSelectedProcessId("");
         setSelectedStartSlaLevel("");
-        setSelectedTask(taskInitState);
-        setCurrentProcessState({
-            initial: true,
-            start: false,
-            step: false,
-            loading: false,
-        });
     }
 
     function handleProcessSelection(process) {
@@ -1094,8 +1087,8 @@ function RenderListView({
                         currentTask.created_by ||
                         "";
                     const taskPeople = [
-                        { label: "Assignee", key: assigneeKey },
                         { label: "Requester", key: requesterKey },
+                        { label: "Assignee", key: assigneeKey },
                     ].filter(person => person.key);
 
                     return (
@@ -1899,12 +1892,8 @@ function RenderListView({
                                         <div key={processId} className="mb-2">
                                             <div
                                                 className="process-item pointer d-flex"
-                                                title="Start Process"
-                                                onClick={() =>
-                                                    handleProcessSelection(
-                                                        process,
-                                                    )
-                                                }>
+                                                title="View process information"
+                                                onClick={() => setExpandedProcessDescriptionId(prev => prev === processId ? "" : processId)}>
                                                 <i className="fa-solid fa-diagram-project me-2"></i>
                                                 <div className="d-flex justify-content-between align-items-start w-100">
                                                     <div>
@@ -1915,17 +1904,16 @@ function RenderListView({
                                                     </div>
                                                     <button
                                                         type="button"
-                                                        className="btn btn-sm btn-link p-0 ms-2"
-                                                        title={isDescriptionExpanded ? "Hide service details" : "View service details"}
-                                                        aria-expanded={isDescriptionExpanded}
+                                                        className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1 rounded-pill px-3 fw-semibold shadow-sm ms-2 text-nowrap"
+                                                        title="Start process"
+                                                        aria-label={`Start ${process.process_title || process.title || "process"}`}
                                                         onClick={e => {
                                                             e.stopPropagation();
                                                             e.preventDefault();
-                                                            setExpandedProcessDescriptionId(prev =>
-                                                                prev === processId ? "" : processId,
-                                                            );
+                                                            handleProcessSelection(process);
                                                         }}>
-                                                        <i className="fa-solid fa-circle-info"></i>
+                                                        <i className="fa-solid fa-play" aria-hidden="true"></i>
+                                                        Start
                                                     </button>
                                                 </div>
                                             </div>

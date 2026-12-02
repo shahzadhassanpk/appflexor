@@ -917,6 +917,12 @@
 
 .select-process .process-item {
     padding: 8px 5px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+
+.select-process .process-item .fa-diagram-project{
+    margin-top: 5px;
 }
 
 .process-form-title {
