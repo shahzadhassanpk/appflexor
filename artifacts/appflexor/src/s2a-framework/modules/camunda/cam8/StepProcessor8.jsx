@@ -28,6 +28,10 @@ import { actions } from "../constants";
 import { getProcessVariablesFromData } from "../helperFunctions";
 import Modal from "react-bootstrap/Modal";
 
+function getTaskBusinessKey(task = {}) {
+    return task.business_key || task.businessKey || task.businessId || "";
+}
+
 function StepProcessor({
     task,
     handleProcessActions,
@@ -131,7 +135,7 @@ function StepProcessor({
     useEffect(() => {
         if (!isEmpty(processTask)) {
             const businessKey =
-                task.business_key ||
+                getTaskBusinessKey(task) ||
                 processInsVars?.businessKey ||
                 processInsVars?.business_key;
             if (processTask.formKey) {
@@ -144,7 +148,7 @@ function StepProcessor({
                 }
             }
         }
-    }, [processTask, processInsVars, task.business_key]);
+    }, [processTask, processInsVars, task.business_key, task.businessKey, task.businessId]);
 
     async function checkIfFormKeyisValid(formKey) {
         var dataRequest = {};
@@ -237,7 +241,7 @@ function StepProcessor({
                 const { status, id } = await updateBusinessKey(
                     state,
                     formDetails,
-                    task.business_key,
+                    getTaskBusinessKey(task),
                 );
 
                 if (status === "SUCCESS") {
@@ -279,7 +283,7 @@ function StepProcessor({
                 const { status, id } = await updateBusinessKey(
                     state,
                     formDetails,
-                    task.business_key,
+                    getTaskBusinessKey(task),
                 );
                 if (status === "SUCCESS") {
                     try {
@@ -319,7 +323,7 @@ function StepProcessor({
                 const { status, id } = await updateBusinessKey(
                     state,
                     formDetails,
-                    task.business_key,
+                    getTaskBusinessKey(task),
                 );
 
                 if (status === "SUCCESS") {
@@ -327,7 +331,7 @@ function StepProcessor({
                 }
             }
             await updateTaskVariables(task, taskVariables);
-            // updateBusinessKey(state, formDetails, task.business_key);
+            // updateBusinessKey(state, formDetails, getTaskBusinessKey(task));
             message = "Task saved as draft.";
         }
         handleProcessActions(actionType);

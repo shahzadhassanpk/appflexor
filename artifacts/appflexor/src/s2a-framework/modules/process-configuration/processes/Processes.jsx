@@ -12,6 +12,7 @@ import {
     updateDeleteConfig,
 } from "../../../utils/utils";
 import { ProcessDeployDialog } from "./ProcessDeployDialog";
+import { ProcessDeployDialogC8 } from "./ProcessDeployDialogC8";
 import ProcessWorkspaceList from "../components/ProcessWorkspaceList";
 import { camundaApi } from "../../process-monitor/services/camundaApi";
 import { toastEmitter } from "../../../components/Toastify/Toastify";
@@ -214,9 +215,19 @@ function Processes({ activeTab, initialProcessKey = "", onOpenConfigure, onOpenM
        List helpers
     ═══════════════════════════════════════════════════════════════════ */
     const focusedProcessKey = String(initialProcessKey || "").toLowerCase().trim();
+    const subscriptionProcessEngine = String(
+        appContext?.tenantSubscription?.process_engine || "CAMUNDA_SEVEN",
+    ).toUpperCase();
+
+    function getEngineFilteredItems() {
+        return items.filter(item =>
+            String(item.process_engine_type || "CAMUNDA_SEVEN").toUpperCase() === subscriptionProcessEngine,
+        );
+    }
 
     function getFilteredItems() {
-        const statusFilteredItems = (focusedProcessKey ? items : items.filter(item => showArchived
+        const engineFilteredItems = getEngineFilteredItems();
+        const statusFilteredItems = (focusedProcessKey ? engineFilteredItems : engineFilteredItems.filter(item => showArchived
             ? getDeploymentStatus(item) === "ARCHIVED"
             : getDeploymentStatus(item) !== "ARCHIVED"));
         const focusedItems = focusedProcessKey
@@ -241,7 +252,10 @@ function Processes({ activeTab, initialProcessKey = "", onOpenConfigure, onOpenM
     ═══════════════════════════════════════════════════════════════════ */
     function addNewItem() {
         setInitialFormStatus(STATUS.create);
-        setInitialItem(INITIAL_ITEM);
+        setInitialItem({
+            ...INITIAL_ITEM,
+            process_engine_type: appContext?.tenantSubscription?.process_engine || "CAMUNDA_SEVEN",
+        });
         setSelectedItemId("");
         setFormShow(true);
     }
@@ -427,7 +441,7 @@ function Processes({ activeTab, initialProcessKey = "", onOpenConfigure, onOpenM
         return <>
             <button type="button" disabled={busy} className="grid h-9 w-9 place-items-center rounded-lg bg-indigo-50 text-indigo-600 disabled:opacity-50" title="Deploy process" onClick={() => editItem(item)}><i className="fa-solid fa-rocket" /></button>
             {onOpenConfigure && <button type="button" disabled={busy} className="grid h-9 w-9 place-items-center rounded-lg bg-violet-50 text-violet-600 disabled:opacity-50" title="Govern process" aria-label={`Configure ${item.title || item.process_def_key}`} onClick={() => onOpenConfigure(item)}><i className="fa-solid fa-gears" /></button>}
-            {onOpenMonitor && <button type="button" disabled={busy} className="grid h-9 w-9 place-items-center rounded-lg bg-emerald-50 text-emerald-600 disabled:opacity-50" title="Monitor process" aria-label={`Monitor ${item.title || item.process_def_key}`} onClick={() => onOpenMonitor(item)}><i className="fa-solid fa-chart-line" /></button>}
+            {onOpenMonitor && subscriptionProcessEngine !== "CAMUNDA_EIGHT" && <button type="button" disabled={busy} className="grid h-9 w-9 place-items-center rounded-lg bg-emerald-50 text-emerald-600 disabled:opacity-50" title="Monitor process" aria-label={`Monitor ${item.title || item.process_def_key}`} onClick={() => onOpenMonitor(item)}><i className="fa-solid fa-chart-line" /></button>}
             {status === "DEPLOYED" && item.deployment && <button type="button" disabled={busy} className="grid h-9 w-9 place-items-center rounded-lg bg-amber-50 text-amber-700 disabled:opacity-50" title="Undeploy from process engine" aria-label={`Undeploy ${item.title || item.process_def_key}`} onClick={() => undeployData(item)}><i className={`fa-solid ${busy ? "fa-spinner fa-spin" : "fa-cloud-arrow-down"}`} /></button>}
             {status === "UNDEPLOYED" && <button type="button" disabled={busy} className="grid h-9 w-9 place-items-center rounded-lg bg-amber-50 text-amber-700 disabled:opacity-50" title="Archive process" aria-label={`Archive ${item.title || item.process_def_key}`} onClick={() => archiveData(item)}><i className={`fa-solid ${busy ? "fa-spinner fa-spin" : "fa-box-archive"}`} /></button>}
             {status === "DRAFT" && <button type="button" disabled={busy} className="grid h-9 w-9 place-items-center rounded-lg bg-red-50 text-red-600 disabled:opacity-50" title="Delete draft" aria-label={`Delete draft ${item.title || item.process_def_key}`} onClick={() => deleteDraft(item)}><i className={`fa-solid ${busy ? "fa-spinner fa-spin" : "fa-trash-can"}`} /></button>}
@@ -437,20 +451,23 @@ function Processes({ activeTab, initialProcessKey = "", onOpenConfigure, onOpenM
     /* ═══════════════════════════════════════════════════════════════════
        Render
     ═══════════════════════════════════════════════════════════════════ */
+    const visibleItems = getEngineFilteredItems();
+
     return (
         <div className="process-configuration-map">
             <ModalBox state={undeployConfig} message="Undeploy this process from the process engine? Running and historical process data associated with this deployment may be removed." operation={undeployData} header="Undeploy Process" setState={setUndeployConfig} modalType="deleteModal" />
             <ModalBox state={archiveConfig} message="Archive this undeployed process? It will be hidden from the active process list." operation={archiveData} header="Archive Process" setState={setArchiveConfig} modalType="deleteModal" />
             <ModalBox state={draftDeleteConfig} message="Permanently delete this draft process from AppFlexor?" operation={deleteDraft} header="Delete Draft Process" setState={setDraftDeleteConfig} modalType="deleteModal" />
-            <ProcessWorkspaceList title={focusedProcessKey ? "Deploy Process" : "Processes"} description={focusedProcessKey ? "Manage the BPMN file, deployment, and versions for this process." : "Manage BPMN files, deployed versions, and process definitions."} items={getFilteredItems()} loading={loading} onRefresh={refreshWorkspaceData} showArchived={!focusedProcessKey && showArchived} setShowArchived={focusedProcessKey ? null : setShowArchived} searchTerm={searchTerm} setSearchTerm={setSearchTerm} searchPlaceholder="Search title or definition key" page={current} setPage={setCurrent} pageSize={size} setPageSize={setSize} onAdd={addNewItem} addLabel="Add process" stats={[
-                { label: "Process files", value: items.length, icon: "fa-solid fa-file-code", tone: "bg-indigo-50 text-indigo-600" },
-                { label: "Deployed", value: items.filter(item => getDeploymentStatus(item) === "DEPLOYED").length, icon: "fa-solid fa-rocket", tone: "bg-emerald-50 text-emerald-600" },
+            <ProcessWorkspaceList title={focusedProcessKey ? "Deploy Process" : "Processes"} description={focusedProcessKey ? "Manage the BPMN file, deployment, and versions for this process." : "Manage BPMN files, deployed versions, and process definitions."} items={getFilteredItems()} loading={loading} onRefresh={refreshWorkspaceData} showArchived={!focusedProcessKey && showArchived} setShowArchived={focusedProcessKey ? null : setShowArchived} searchTerm={searchTerm} setSearchTerm={setSearchTerm} searchPlaceholder="Search title or definition key" page={current} setPage={setCurrent} pageSize={size} setPageSize={setSize} onAdd={addNewItem} addLabel="Add process" statLimit={subscriptionProcessEngine === "CAMUNDA_EIGHT" ? 2 : undefined} monitorStatsEnabled={subscriptionProcessEngine !== "CAMUNDA_EIGHT"} stats={[
+                { label: "Process Definitions", value: visibleItems.length, icon: "fa-solid fa-file-code", tone: "bg-indigo-50 text-indigo-600" },
+                { label: "Deployments", value: visibleItems.filter(item => getDeploymentStatus(item) === "DEPLOYED").length, icon: "fa-solid fa-rocket", tone: "bg-emerald-50 text-emerald-600" },
                 { label: "Failed Instances", value: Object.values(failedInstanceCounts).reduce((total, count) => total + count, 0), icon: "fa-solid fa-triangle-exclamation", tone: "bg-red-50 text-red-600" },
-                { label: "Drafts", value: items.filter(item => getDeploymentStatus(item) === "DRAFT").length, icon: "fa-solid fa-pen-ruler", tone: "bg-amber-50 text-amber-600" },
-                { label: "Latest version", value: Math.max(0, ...items.map(item => Number(item.version) || 0)), icon: "fa-solid fa-code-branch", tone: "bg-sky-50 text-sky-600" },
+                { label: "Drafts", value: visibleItems.filter(item => getDeploymentStatus(item) === "DRAFT").length, icon: "fa-solid fa-pen-ruler", tone: "bg-amber-50 text-amber-600" },
+                { label: "Latest version", value: Math.max(0, ...visibleItems.map(item => Number(item.version) || 0)), icon: "fa-solid fa-code-branch", tone: "bg-sky-50 text-sky-600" },
             ]} columns={[
                 { key: "title", label: "Process Title" },
                 { key: "process_def_key", label: "Definition Key", render: item => <span className="font-medium text-indigo-600">{item.process_def_key || "—"}</span> },
+                { key: "process_engine_type", label: "Engine Type", render: item => <span className="whitespace-nowrap text-xs font-medium text-slate-600">{item.process_engine_type || "CAMUNDA_SEVEN"}</span> },
                 { key: "instances", label: "Instances", sortValue: item => (runningInstanceCounts[item.process_def_key] || 0) + (suspendedInstanceCounts[item.process_def_key] || 0) + (failedInstanceCounts[item.process_def_key] || 0), render: item => { const running = runningInstanceCounts[item.process_def_key] || 0; const suspended = suspendedInstanceCounts[item.process_def_key] || 0; const failed = failedInstanceCounts[item.process_def_key] || 0; return <div className="flex flex-wrap items-center gap-1" title={`Running: ${running}, Suspended: ${suspended}, Failed: ${failed}`}><span className="whitespace-nowrap rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">Running {running}</span><span className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${suspended ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600"}`}>Suspended {suspended}</span><span className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${failed ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-600"}`}>Failed {failed}</span></div>; } },
                 { key: "version", label: "Deployment", sortValue: item => Number(item.version) || 0, render: item => item.version ? <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">v{item.version}</span> : <span className="text-slate-400">—</span> },
                 { key: "status", label: "Status", sortValue: getDeploymentStatus, render: item => { const status = getDeploymentStatus(item); const tone = status === "DEPLOYED" ? "bg-emerald-50 text-emerald-700" : status === "UNDEPLOYED" ? "bg-amber-50 text-amber-700" : status === "ARCHIVED" ? "bg-slate-200 text-slate-700" : "bg-slate-100 text-slate-600"; return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>{status === "UNDEPLOYED" ? "Undeployed" : status === "DEPLOYED" ? "Deployed" : status === "ARCHIVED" ? "Archived" : "Draft"}</span>; } },
@@ -480,6 +497,7 @@ function Processes({ activeTab, initialProcessKey = "", onOpenConfigure, onOpenM
                             <Tr>
                                 <Th><TableSorting state={items} setState={setItems} fieldName="title" headerTitle="Process Title" /></Th>
                                 <Th><TableSorting state={items} setState={setItems} fieldName="process_def_key" headerTitle="Def Key" /></Th>
+                                <Th>Engine Type</Th>
                                 <Th>Instances</Th>
                                 <Th><TableSorting state={items} setState={setItems} fieldName="version" headerTitle="Deployment" /></Th>
                                 <Th><TableSorting state={items} setState={setItems} fieldName="datemodified" headerTitle="Last Updated" /></Th>
@@ -493,6 +511,7 @@ function Processes({ activeTab, initialProcessKey = "", onOpenConfigure, onOpenM
                                     className={item.id === selectedItemId ? "proc-row-selected" : ""}>
                                     <Td>{item.title}</Td>
                                     <Td><span className="proc-list-file">{item.process_def_key}</span></Td>
+                                    <Td>{item.process_engine_type || "CAMUNDA_SEVEN"}</Td>
                                     <Td>
                                         <div className="flex flex-wrap items-center gap-1" title={`Running: ${runningInstanceCounts[item.process_def_key] || 0}, Suspended: ${suspendedInstanceCounts[item.process_def_key] || 0}, Failed: ${failedInstanceCounts[item.process_def_key] || 0}`}>
                                             <span className="proc-list-badge proc-list-badge-version">Running {runningInstanceCounts[item.process_def_key] || 0}</span>
@@ -544,14 +563,25 @@ function Processes({ activeTab, initialProcessKey = "", onOpenConfigure, onOpenM
             </div>
 
             {/* ── Deploy dialog (self-contained) ── */}
-            <ProcessDeployDialog
-                show={formShow}
-                initialItem={initialItem}
-                initialFormStatus={initialFormStatus}
-                onClose={handleDialogClose}
-                onGetData={getData}
-                appContext={appContext}
-            />
+            {appContext?.tenantSubscription?.process_engine === "CAMUNDA_EIGHT" ? (
+                <ProcessDeployDialogC8
+                    show={formShow}
+                    initialItem={initialItem}
+                    initialFormStatus={initialFormStatus}
+                    onClose={handleDialogClose}
+                    onGetData={getData}
+                    appContext={appContext}
+                />
+            ) : (
+                <ProcessDeployDialog
+                    show={formShow}
+                    initialItem={initialItem}
+                    initialFormStatus={initialFormStatus}
+                    onClose={handleDialogClose}
+                    onGetData={getData}
+                    appContext={appContext}
+                />
+            )}
 
             {/* ── Delete confirm ── */}
         </div>

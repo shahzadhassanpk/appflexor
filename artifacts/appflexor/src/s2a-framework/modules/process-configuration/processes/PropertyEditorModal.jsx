@@ -27,6 +27,7 @@ export function PropertyEditorModal({
     onSave,         // () => void  (savePropChanges)
     onAgentChange,  // (agentKey) => void
     onRefreshReferenceData,
+    isCamunda8 = false,
     zIndex = 1100,
 }) {
     const [expandedServiceParam, setExpandedServiceParam] = useState(null);
@@ -131,6 +132,23 @@ export function PropertyEditorModal({
 
         /* Form / form-key editor */
         if ((type === "userTasks" || type === "startEvent") && subType === "form") {
+            if (isCamunda8) {
+                return (
+                    <div className="mb-1">
+                        <EditorLabel
+                            label="External Reference"
+                            loading={propLoading}
+                            onRefresh={onRefreshReferenceData}
+                        />
+                        <SearchableSelect
+                            options={formList}
+                            value={propForm.formKey || ""}
+                            onChange={e => onFormChange(p => ({ ...p, formKey: e.target.value }))}
+                            placeholder="Search forms…"
+                        />
+                    </div>
+                );
+            }
             const isExprMode = propForm.formType === "expression";
             return (
                 <>

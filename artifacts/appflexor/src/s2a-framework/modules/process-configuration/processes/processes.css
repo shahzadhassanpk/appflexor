@@ -138,6 +138,21 @@
     filter: drop-shadow(0 0 3px rgba(220, 38, 38, 0.4));
 }
 
+/* Camunda 8 service task definitions are optional, but visibly flagged when absent. */
+.proc-viewer-canvas .proc-task-optional-missing .djs-visual > :first-child {
+    fill: #fffbeb !important;
+    stroke: #d97706 !important;
+    stroke-width: 3px !important;
+}
+
+.proc-viewer-canvas .proc-task-optional-missing .djs-visual {
+    filter: drop-shadow(0 0 3px rgba(217, 119, 6, 0.45));
+}
+
+.proc-elem-row--optional-missing {
+    background: #fffbeb !important;
+}
+
 .proc-task-config-warning {
     margin: 0.5rem 0.75rem 0;
     padding: 0.55rem 0.75rem;

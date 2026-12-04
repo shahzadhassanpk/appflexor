@@ -26,7 +26,7 @@ import DndWrapper from "../../../components/drag-and-drop-listing";
 import RenderListView from "./InboxListView";
 import RenderTableView from "./InboxTableView";
 import { moveChecker } from "../../data-management/form-builder/Designer/props-editors/utils";
-import { camunda8InboxResponse, searchProcessDefinitions } from "./camunda8Api";
+import { camunda8InboxResponse } from "./camunda8Api";
 
 const USER_ROLES = {
     user: "ROLE_USER",
@@ -462,10 +462,6 @@ function Processes(props) {
     }
 
     function getProcessList() {
-        searchProcessDefinitions()
-            .then(process => setProcessList(process))
-            .catch(error => console.error(error));
-        return;
         var dataRequest = {
             dataKeys: [
                 {

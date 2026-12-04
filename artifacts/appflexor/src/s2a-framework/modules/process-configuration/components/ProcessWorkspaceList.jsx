@@ -60,7 +60,7 @@ function buildMonitorStats(definitions = [], instances = [], suspendedInstances 
     ];
 }
 
-export default function ProcessWorkspaceList({ title, stats, items, loading = false, onRefresh, showArchived = false, setShowArchived, searchTerm, setSearchTerm, searchPlaceholder, columns, page, setPage, pageSize, setPageSize, onAdd, addLabel, renderActions }) {
+export default function ProcessWorkspaceList({ title, stats, items, loading = false, onRefresh, showArchived = false, setShowArchived, searchTerm, setSearchTerm, searchPlaceholder, columns, page, setPage, pageSize, setPageSize, onAdd, addLabel, renderActions, showStats = true, statLimit, monitorStatsEnabled = true }) {
     const [sort, setSort] = useState({ key: columns[0].key, direction: "asc" });
     const [filterRestored, setFilterRestored] = useState(false);
     const [monitorStats, setMonitorStats] = useState(null);
@@ -72,7 +72,8 @@ export default function ProcessWorkspaceList({ title, stats, items, loading = fa
             .replace(/^-|-$/g, "");
         return `appflexor.processWorkspaceList.${key}`;
     }, [searchPlaceholder, title]);
-    const displayStats = monitorStats || stats;
+    const displayStats = (monitorStatsEnabled ? monitorStats || stats : stats)
+        .slice(0, statLimit || undefined);
 
     async function loadMonitorStats() {
         setMonitorStatsLoading(true);
@@ -95,10 +96,11 @@ export default function ProcessWorkspaceList({ title, stats, items, loading = fa
 
     function handleRefresh() {
         onRefresh();
-        loadMonitorStats();
+        if (monitorStatsEnabled) loadMonitorStats();
     }
 
     useEffect(() => {
+        if (!monitorStatsEnabled) return undefined;
         let cancelled = false;
         setMonitorStatsLoading(true);
         camundaApi.getWorkspaceMonitorStats().then(monitorData => {
@@ -111,7 +113,7 @@ export default function ProcessWorkspaceList({ title, stats, items, loading = fa
             if (!cancelled) setMonitorStatsLoading(false);
         });
         return () => { cancelled = true; };
-    }, []);
+    }, [monitorStatsEnabled]);
 
     useEffect(() => {
         if (filterRestored) return;
@@ -207,7 +209,7 @@ export default function ProcessWorkspaceList({ title, stats, items, loading = fa
     }
 
     return <div className="process-theme-surface min-h-full bg-slate-50 p-3 sm:p-5"><div className="mx-auto max-w-7xl space-y-5">
-        <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-6">{displayStats.map(stat => <Stat key={stat.label} {...stat} />)}</section>
+        {showStats && <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-6">{displayStats.map(stat => <Stat key={stat.label} {...stat} />)}</section>}
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-busy={loading}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4"><div><h2 className="mb-0 text-lg font-bold text-slate-900">{title}</h2><p className="mb-0 text-xs text-slate-500">{items.length} matching records</p></div><div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto"><button type="button" onClick={handleRefresh} disabled={loading || monitorStatsLoading} className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-60" aria-label="Refresh process list"><i className={`fa-solid fa-rotate mr-2 ${loading || monitorStatsLoading ? "fa-spin" : ""}`} aria-hidden="true" />Refresh</button><button type="button" onClick={onAdd} className="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700"><i className="fa-solid fa-plus mr-2" />{addLabel}</button>{setShowArchived && <label className="mb-0 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-600"><input type="checkbox" checked={showArchived} onChange={event => { setShowArchived(event.target.checked); setPage(1); }} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" /><span className="ms-2">Show archived</span></label>}<label className="relative w-full sm:w-80"><span className="sr-only">Search</span><i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={searchTerm} onChange={event => { setSearchTerm(event.target.value); setPage(1); }} placeholder={searchPlaceholder} className="w-full rounded-xl border border-slate-300 py-2.5 pl-9 pr-9 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />{searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i className="fa-solid fa-xmark" /></button>}</label></div></div>
             {loading ? <div className="grid min-h-[280px] place-items-center p-8" role="status"><div className="text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-indigo-50 text-indigo-600"><i className="fa-solid fa-circle-notch fa-spin text-xl" aria-hidden="true" /></span><p className="mb-0 mt-3 text-sm font-semibold text-slate-700">Loading processes…</p><p className="mb-0 mt-1 text-xs text-slate-500">Fetching the latest process list</p></div></div> : <>

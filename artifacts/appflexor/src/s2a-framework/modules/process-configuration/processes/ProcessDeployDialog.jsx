@@ -217,10 +217,16 @@ export function ProcessDeployDialog({
 
     /* ── Fetch BPMN when dialog opens or fileUrl changes ───────────── */
     useEffect(() => {
-        if (show && selectedItem.process_file && selectedItem.id) {
+        const requestedItemId = initialItem?.id || "";
+        if (
+            show &&
+            selectedItem.id === requestedItemId &&
+            selectedItem.process_file &&
+            selectedItem.id
+        ) {
             fetchAndLoadBpmn(fileUrl);
         }
-    }, [show, fileUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [show, fileUrl, initialItem?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
     /* ── Auto-load AI tasks when agents are populated ───────────────── */
     useEffect(() => {
@@ -248,6 +254,7 @@ export function ProcessDeployDialog({
                 viewerInstanceRef.current.destroy();
                 viewerInstanceRef.current = null;
             }
+            currentXmlRef.current = null;
             return;
         }
         const container =
@@ -1452,7 +1459,10 @@ export function ProcessDeployDialog({
                 fullscreen={toggleModalWindow === "maximize"}>
 
                 <Modal.Header className="d-flex align-items-center justify-content-between">
-                    <Modal.Title>Process Deployment</Modal.Title>
+                    <Modal.Title className="d-flex align-items-center gap-2">
+                        Process Deployment
+                        <span className="badge bg-secondary-subtle text-secondary-emphasis">{appContext?.tenantSubscription?.process_engine || "CAMUNDA_SEVEN"}</span>
+                    </Modal.Title>
                     {statusMsg && (
                         <span className={`proc-status-msg proc-status-msg--${statusMsg.type}`}>
                             <i className={`fa-solid ${statusMsg.type === "error" ? "fa-circle-xmark" : "fa-circle-check"} me-1`} />

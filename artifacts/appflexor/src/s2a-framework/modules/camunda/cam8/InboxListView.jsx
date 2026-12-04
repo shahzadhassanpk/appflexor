@@ -1875,7 +1875,7 @@ function RenderListView({
                                                 onClick={() => setExpandedProcessDescriptionId(prev => prev === processId ? "" : processId)}>
                                                 <i className="fa-solid fa-diagram-project me-2"></i>
                                                 <div className="d-flex justify-content-between align-items-start w-100">
-                                                    <div>
+                                                    <div title={JSON.stringify(process) || "Untitled process"}>
                                                         <div>{process.process_title || process.title}</div>
                                                         {(process.subtitle || process.sub_title) && (
                                                             <div className="small text-muted">{process.subtitle || process.sub_title}</div>
