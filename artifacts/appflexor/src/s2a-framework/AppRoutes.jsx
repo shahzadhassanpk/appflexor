@@ -47,7 +47,7 @@ import EmailManagement from "./modules/data-management/EmailManagement";
 import ProcessFormViewer from "./modules/data-management/form-builder/Forms/FormViewer/ProcessFormViewer";
 
 import { isEmpty } from "./modules/data-management/form-builder/Forms/FormViewer/utils";
-import ProcessConfiguration from "./modules/process-configuration/ProcessConfiguration";
+import ProcessWorkspace from "./modules/process-configuration/ProcessWorkspace";
 import ProcessSimulator from "./modules/process-simulator/ProcessSimulator";
 import SiteAdministration from "./modules/site-administrater/SiteAdministrater";
 import UserManagement from "./modules/user-management/UserManagement";
@@ -86,7 +86,7 @@ function AppRoutes({
         "/payment-processor": StripeSubscription,
         "/content-management": ContentManagement,
         "/site-administration": SiteAdministration,
-        "/orchestrate-configuration": ProcessConfiguration,
+        "/orchestrate-configuration": ProcessWorkspace,
         "/process-simulator": ProcessSimulator,
         "/welcome": Welcome,
         "/ai-services": AiServices,

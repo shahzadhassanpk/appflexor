@@ -13,6 +13,7 @@ import ProcessMap from "./process-map/ProcessMap";
 import ProcessMonitor from "../process-monitor/ProcessMonitor";
 import Processes from "./processes/Processes";
 import ProcessSimulator from "../process-simulator/ProcessSimulator";
+import ProcessWorkspaceC8 from "./ProcessWorkspaceC8";
 import "./process-config.css";
 
 /* ── colour palette (deterministic by index) ────────────────────────────── */
@@ -196,7 +197,19 @@ function MediumDialog({ title, icon, onClose, children }) {
 
 
 /* ════════════════════════════════════════════════════════════════════════ */
-function ProcessConfiguration() {
+function ProcessWorkspace() {
+    const appContext = useContext(AppContext);
+
+    const subscription = appContext?.tenantSubscription || {};
+    const processEngineType = subscription.process_engine_type || subscription.process_engine;
+    if (processEngineType === "CAMUNDA_EIGHT") {
+        return <ProcessWorkspaceC8 />;
+    }
+
+    return <ProcessWorkspaceC7 />;
+}
+
+function ProcessWorkspaceC7() {
     const appContext = useContext(AppContext);
 
     /* ── data ───────────────────────────────────────────────────────────── */
@@ -1204,4 +1217,4 @@ function ProcessConfiguration() {
     );
 }
 
-export default ProcessConfiguration;
+export default ProcessWorkspace;

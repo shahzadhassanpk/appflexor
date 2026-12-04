@@ -52,7 +52,7 @@ function RenderTableView({
     const appContext = useContext(AppContext);
     const [selectedTask, setSelectedTask] = useState(taskInitState);
     const count = useRef(0);
-    const keysToSearch = ["variables"];
+    const keysToSearch = ["variables", "task_name", "assignee"];
 
     const [toggleModalWindow, setToggleModalWindow] = useState("restore");
     const [processModalMode, setProcessModalMode] = useState("start");
@@ -133,6 +133,15 @@ function RenderTableView({
             setSelectedProcessId("");
             syncTaskList();
             clearFilters();
+        } else if (actionType === actions.draft) {
+            closeModal();
+            setCurrentProcessState({
+                initial: true,
+                start: false,
+                step: false,
+            });
+            setRenderProcessModal(false);
+            setSelectedProcessId("");
         }
     }
 
@@ -172,7 +181,7 @@ function RenderTableView({
             step: false,
         });
 
-        // setRenderProcessModal(true);
+        setRenderProcessModal(true);
         setTimeout(() => {
             setShowModal(true);
         }, 100);
@@ -193,7 +202,7 @@ function RenderTableView({
 
     function handleTaskSelection(task) {
         setProcessModalMode("task");
-        setSelectedProcessId(task.process_id);
+        setSelectedProcessId(task.id);
         setSelectedTask(task);
         setShowModal(true);
         setCurrentProcessState({
@@ -239,7 +248,7 @@ function RenderTableView({
 
     const filterTaskListByDate = (taskList, startDate, endDate) => {
         return taskList.filter(task => {
-            const taskDate = new Date(task.datecreated);
+            const taskDate = new Date(task.date_created);
             const taskDateOnly = new Date(
                 taskDate.getFullYear(),
                 taskDate.getMonth(),
@@ -386,7 +395,7 @@ function RenderTableView({
                             value={searchText}
                             className="form-control rounded-0"
                             onChange={event => handleTaskSearch(event)}
-                            placeholder="Search Task ID, Subject, Assignee"
+                            placeholder="Search Task ID, Task Name, Assignee"
                         />
                     </div>
                 </div>
@@ -451,6 +460,7 @@ function RenderTableView({
                         </p>
                     </div>
                 </div> */}
+                {processList.length == 0 && <span>No Process Available</span>}
 
                 {processList &&
                     processList.map((process, index) => {
@@ -458,12 +468,13 @@ function RenderTableView({
                             <>
                                 {process?.hide_inbox_start !== "YES" && (
                                     <div
-                                        className="table-edit-font pointer"
+                                        className="process-item table-edit-font pointer"
                                         title="Start Process"
                                         // data-bs-dismiss="modal"
                                         onClick={() =>
                                             handleProcessSelection(process)
                                         }>
+                                        <i className="fa-solid fa-diagram-project me-2"></i>
                                         <a href="#">{process.process_title}</a>
                                     </div>
                                 )}
@@ -480,7 +491,7 @@ function RenderTableView({
         }
         return (
             <div className="row">
-                <div className="col-sm-7">
+                <div className={showComments ? "col-sm-7" : "col-sm-12"}>
                     <StepProcessor
                         task={selectedTask}
                         userList={userList}
@@ -492,13 +503,17 @@ function RenderTableView({
                         getDisplayName={getDisplayName}
                     />
                 </div>
-                <div className="col-sm-5 comment-panel">
-                    <CommentBox
-                        task={selectedTask}
-                        getProfileImage={getProfileImage}
-                        getDisplayName={getDisplayName}
-                    />
-                </div>
+                {showComments && (
+                    <div
+                        id="task-comment-panel"
+                        className="col-sm-5 comment-panel">
+                        <CommentBox
+                            task={selectedTask}
+                            getProfileImage={getProfileImage}
+                            getDisplayName={getDisplayName}
+                        />
+                    </div>
+                )}
             </div>
         );
     }
@@ -516,14 +531,21 @@ function RenderTableView({
         const getDynamicValue = (task, option) => {
             let value = "";
             if (option.value === "date_created") {
-                value = formatDateTimeForUserView(task.datecreated);
+                value = formatDateTimeForUserView(task.date_created);
             } else if (option.value === "due_date") {
                 value = formatDateTimeForUserView(task.due_date);
+            } else if (option.value === "subject") {
+                value = task.variables[option.value];
+                if (!value || value) {
+                    value = task.process_name;
+                }
+            } else if (task.variables[option.value]) {
+                value = task.variables[option.value];
+            } else if (option.value === "start_time") {
+                value = formatDateTimeForUserView(task.start_time);
             } else if (task.variables[option.value]) {
                 value = task.variables[option.value];
             }
-
-            // Join matched values with a separator, if needed
             return value;
         };
 
@@ -575,8 +597,8 @@ function RenderTableView({
             setSortOrder(newSortOrder);
             if (option.value == "date_created") {
                 sortedArray = filteredTaskList.sort((a, b) => {
-                    let key1 =  Date.parse(a.datecreated);
-                    let key2 =  Date.parse(b.datecreated);
+                    let key1 = Date.parse(a.date_created);
+                    let key2 = Date.parse(b.date_created);
                     if (isNaN(key1) || isNaN(key2)) {
                         console.error("Invalid date values", key1, key2);
                         return 0;
@@ -585,13 +607,36 @@ function RenderTableView({
                 });
             } else if (option.value == "due_date") {
                 sortedArray = filteredTaskList.sort((a, b) => {
-                    let key1 =  Date.parse(a.due_date);
-                    let key2 =  Date.parse(b.due_date);
+                    let key1 = Date.parse(a.due_date);
+                    let key2 = Date.parse(b.due_date);
                     if (isNaN(key1) || isNaN(key2)) {
                         console.error("Invalid time values", key1, key2);
                         return 0;
                     }
                     return newSortOrder == "dsc" ? key2 - key1 : key1 - key2;
+                });
+            } else if (
+                option.value == "task_name" ||
+                option.value == "subject"
+            ) {
+                sortedArray = filteredTaskList.sort((a, b) => {
+                    let key1 = a.process_name || "";
+                    let key2 = b.process_name || "";
+                    return newSortOrder === "dsc"
+                        ? key1.localeCompare(key2)
+                        : key2.localeCompare(key1);
+                });
+            } else if (option.value == "assignee") {
+                sortedArray = filteredTaskList.sort((a, b) => {
+                    let key1 = a.assignee || "";
+                    let key2 = b.assignee || "";
+
+                    if (!key1 && key2) return 1;
+                    if (key1 && !key2) return -1;
+
+                    return newSortOrder === "dsc"
+                        ? key2.localeCompare(key1)
+                        : key1.localeCompare(key2);
                 });
             } else {
                 sortedArray = filteredTaskList.sort((a, b) => {
@@ -657,6 +702,7 @@ function RenderTableView({
                                 (task, i) => {
                                     return (
                                         <Tr>
+                                            {/* <code>{JSON.stringify(parsedOptions)}</code> */}
                                             {parsedOptions.length > 0 &&
                                                 parsedOptions.map(option => (
                                                     <Td
@@ -679,10 +725,7 @@ function RenderTableView({
                                                                         );
                                                                     }}>
                                                                     {
-                                                                        task
-                                                                            .variables[
-                                                                            "task_name"
-                                                                        ]
+                                                                        task.task_name
                                                                     }
                                                                 </a>
                                                             ) : option.value ==
@@ -692,20 +735,14 @@ function RenderTableView({
                                                                         src={getProfileImage(
                                                                             task.assignee
                                                                                 ? task.assignee
-                                                                                : task
-                                                                                      .variables[
-                                                                                      "assignee"
-                                                                                  ],
+                                                                                : task.assignee,
                                                                         )}
                                                                         alt="image"
                                                                         // onError="this.src='/app/theme/images/default-user-profile-img.png';this.onerror='';"
                                                                         title={getDisplayName(
                                                                             task.assignee
                                                                                 ? task.assignee
-                                                                                : task
-                                                                                      .variables[
-                                                                                      "assignee"
-                                                                                  ],
+                                                                                : task.assignee,
                                                                         )}></img>
                                                                 </div>
                                                             ) : (
@@ -727,9 +764,9 @@ function RenderTableView({
                     </Table>
                 </div>
                 <div className="row">
-                    <div className="col-sm-8"></div>
+                    <div className="col-sm-7"></div>
 
-                    <div className="col-sm-4 p-0">
+                    <div className="col-sm-5 p-0">
                         <TablePagination
                             size={pageSize}
                             setSize={setPageSize}
@@ -771,13 +808,14 @@ function RenderTableView({
                         </Modal.Title>
                     </Modal.Header>
                     <Modal.Body>
+                        {/* <code>{JSON.stringify(processModalMode)}</code> */}
                         {selectedProcessId === ""
                             ? renderProcessList()
                             : processModalMode == "start"
                             ? renderStartStepProcessor()
                             : renderStepProcessor()}
                     </Modal.Body>
-                    <Modal.Footer></Modal.Footer>
+                    {/* <Modal.Footer></Modal.Footer> */}
                 </Modal>
             </>
         );

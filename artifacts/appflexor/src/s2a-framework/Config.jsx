@@ -11,6 +11,7 @@ const MONITOR_API_URL = "/monitor/app/service";
 const REPORT_URL = "/app/service";
 const TENANT_API_URL = "/api/service";
 const BPM_API_URL = "/bpm/service";
+const C8_API_URL = "/camunda8/service";
 
 const ES_URL = "/es/service";
 const ASSETS_DB_TABLE = "assets";
@@ -38,6 +39,7 @@ export {
     FOLDER_ASSETS_DB_TABLE,
     AUTH_URL,
     BPM_API_URL,
+    C8_API_URL,
     DATE_FORMAT_FOR_DATABASE,
     DATE_FORMAT_FOR_DATE_PICKER_VIEW,
     DATE_FORMAT_FOR_USER_VIEW,
