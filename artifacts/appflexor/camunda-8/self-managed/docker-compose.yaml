@@ -1,0 +1,154 @@
+services:
+  redpanda:
+    image: https://redpanda.com
+    container_name: redpanda
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:9092
+      # 7-day retention (604800000 ms) + 2 GB max per partition to protect EBS disk
+      - --default-log-cleanup-policy=delete
+      - --set=redpanda.log_retention_ms=604800000
+      - --set=redpanda.retention_bytes=2147483648
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    networks:
+      - tenant_net
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
+    restart: unless-stopped
+
+  camunda:
+    image: camunda/camunda:latest
+    container_name: camunda
+    extra_hosts:
+      - "postgres:${POSTGRES_HOST}"
+    ports:
+      - "8080:8080"
+      - "26500:26500"
+    volumes:
+      - ./zeebe-kafka-exporter-jar-with-dependencies.jar:/usr/local/camunda/exporters/zeebe-kafka-exporter-jar-with-dependencies.jar:ro
+      - camunda_data:/usr/local/camunda/data
+    environment:
+      # Cap JVM heap inside 4.5G container limit (leaves room for RocksDB & native memory)
+      JAVA_OPTS: "-Xms1g -Xmx2560m -XX:+ExitOnOutOfMemoryError"
+
+      # PostgreSQL RDBMS Secondary Storage
+      CAMUNDA_DATA_SECONDARYSTORAGE_TYPE: "rdbms"
+      CAMUNDA_DATA_SECONDARYSTORAGE_RDBMS_URL: "jdbc:postgresql://postgres:5432/${POSTGRES_DB}?currentSchema=camunda"
+      CAMUNDA_DATA_SECONDARYSTORAGE_RDBMS_USERNAME: "${POSTGRES_USER}"
+      CAMUNDA_DATA_SECONDARYSTORAGE_RDBMS_PASSWORD: "${POSTGRES_PASSWORD}"
+      SPRING_LIQUIBASE_DEFAULT_SCHEMA: "camunda"
+
+      # Redpanda (Kafka-compatible) Exporter
+      CAMUNDA_DATA_EXPORTERS_KAFKA_CLASSNAME: "io.zeebe.exporters.kafka.KafkaExporter"
+      CAMUNDA_DATA_EXPORTERS_KAFKA_JARPATH: "/usr/local/camunda/exporters/zeebe-kafka-exporter-jar-with-dependencies.jar"
+      CAMUNDA_DATA_EXPORTERS_KAFKA_ARGS_PRODUCER_SERVERS: "redpanda:9092"
+      CAMUNDA_DATA_EXPORTERS_KAFKA_ARGS_PRODUCER_CLIENTID: "zeebe-exporter-${TENANT_ID}"
+      CAMUNDA_DATA_EXPORTERS_KAFKA_ARGS_RECORDS_DEFAULTS_TYPE: "NONE"
+      CAMUNDA_DATA_EXPORTERS_KAFKA_ARGS_RECORDS_USERTASK_TYPE: "EVENT"
+      CAMUNDA_DATA_EXPORTERS_KAFKA_ARGS_RECORDS_USERTASK_TOPIC: "zeebe-user-tasks"
+      CAMUNDA_DATA_EXPORTERS_KAFKA_ARGS_RECORDS_PROCESSINSTANCE_TYPE: "EVENT"
+      CAMUNDA_DATA_EXPORTERS_KAFKA_ARGS_RECORDS_PROCESSINSTANCE_TOPIC: "zeebe-process-events"
+    networks:
+      - tenant_net
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9600/actuator/health/readiness || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 4608M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.49.5
+    container_name: n8n
+    extra_hosts:
+      - "postgres:${POSTGRES_HOST}"
+    ports:
+      - "5678:5678"
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=1024"
+      N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY}"
+      N8N_HOST: "${N8N_HOST}"
+      GENERIC_TIMEZONE: "Asia/Karachi"
+      TZ: "Asia/Karachi"
+
+      # PostgreSQL Storage (isolated 'n8n' schema)
+      DB_TYPE: "postgresdb"
+      DB_POSTGRESDB_HOST: "postgres"
+      DB_POSTGRESDB_PORT: "5432"
+      DB_POSTGRESDB_DATABASE: "${POSTGRES_DB}"
+      DB_POSTGRESDB_SCHEMA: "n8n"
+      DB_POSTGRESDB_USER: "${POSTGRES_USER}"
+      DB_POSTGRESDB_PASSWORD: "${POSTGRES_PASSWORD}"
+
+      # Prune old execution logs automatically so PostgreSQL doesn't bloat
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "168" # 7 days in hours
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - tenant_net
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      camunda:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "30m"
+        max-file: "3"
+    restart: unless-stopped
+
+networks:
+  tenant_net:
+    driver: bridge
+
+volumes:
+  redpanda_data:
+  camunda_data:
+  n8n_data:

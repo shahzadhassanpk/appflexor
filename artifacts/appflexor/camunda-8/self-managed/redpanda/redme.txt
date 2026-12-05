@@ -1,0 +1,25 @@
+
+1. Check Cluster Health & Info
+Verify the broker is healthy and listening on port 9092:
+docker exec redpanda rpk cluster health
+docker exec redpanda rpk cluster info
+
+
+2. Create a Test Topic & Produce a Message
+
+Create a test-topic and send a sample JSON message into it:
+docker exec redpanda rpk topic create test-topic
+echo '{"event":"USER_TASK_CREATED","taskId":"123"}' | docker exec -i redpanda rpk topic produce test-topic
+
+
+3. Consume the Message Back
+
+Read the message from the beginning of the topic (--offset start) and exit after reading 1 message (-n 1):
+docker exec redpanda rpk topic consume test-topic --offset start -n 1
+
+
+4. Clean Up & Inspect Live Camunda Topics
+
+Remove the test topic and list all active topics (including your Camunda exporter topics once Camunda starts):
+docker exec redpanda rpk topic delete test-topic
+docker exec redpanda rpk topic list
