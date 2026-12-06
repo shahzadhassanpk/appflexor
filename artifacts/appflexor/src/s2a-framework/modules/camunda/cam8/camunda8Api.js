@@ -62,6 +62,23 @@ const serviceRequest = (method, path, data = {}) =>
 const post = (path, data) => serviceRequest("POST", path, data);
 const get = path => serviceRequest("GET", path);
 
+export function normalizeProcessInstanceVariables(variables = {}, businessId = "") {
+    const normalized = {};
+    Object.entries(variables || {}).forEach(([name, rawValue]) => {
+        if (rawValue && typeof rawValue === "object" && Object.prototype.hasOwnProperty.call(rawValue, "value")) {
+            let value = rawValue.value;
+            if (String(rawValue.type || "").toLowerCase() === "json" && typeof value === "string") {
+                try { value = JSON.parse(value); } catch { /* preserve invalid JSON as text */ }
+            }
+            normalized[name] = value;
+        } else {
+            normalized[name] = rawValue;
+        }
+    });
+    if (businessId) normalized.businessId = businessId;
+    return normalized;
+}
+
 // Compatibility transport used by the copied Camunda 7 UI handlers. It keeps
 // their state/event logic intact while translating their old task paths to C8.
 export async function camunda8Request(request = {}) {
@@ -92,6 +109,16 @@ export async function camunda8Request(request = {}) {
             path += "/assignee";
             method = "DELETE";
             data = undefined;
+        } else if (action === "") {
+            method = method === "PUT" ? "PATCH" : method;
+            if (method === "PATCH") {
+                const changeset = {};
+                if (data?.due !== undefined) changeset.dueDate = data.due;
+                if (data?.followUp !== undefined) changeset.followUpDate = data.followUp;
+                if (data?.dueDate !== undefined) changeset.dueDate = data.dueDate;
+                if (data?.followUpDate !== undefined) changeset.followUpDate = data.followUpDate;
+                data = { changeset };
+            }
         } else {
             path += "/effective-variables/search";
             method = "POST";
@@ -103,11 +130,10 @@ export async function camunda8Request(request = {}) {
         path = "/process-instances";
         method = "POST";
         data = {
-            ...( /^\d+$/.test(processDefinitionKey)
+            ...(/^\d+$/.test(processDefinitionKey)
                 ? { processDefinitionKey }
                 : { processDefinitionId: processDefinitionKey }),
-            variables: data.variables || {},
-            ...(data.businessKey ? { businessId: data.businessKey } : {}),
+            variables: normalizeProcessInstanceVariables(data.variables, data.businessKey),
         };
     }
     return serviceRequest(method, path, data).then(response => ({
@@ -117,7 +143,7 @@ export async function camunda8Request(request = {}) {
 }
 
 export async function searchTasks({ assignee, limit = 100 } = {}) {
-    
+
     const filter = { state: { $eq: "CREATED" } };
     if (assignee) filter.assignee = { $eq: assignee };
     const response = await post("/user-tasks/search", {
@@ -145,21 +171,59 @@ export async function searchProcessDefinitions({ limit = 100 } = {}) {
     }));
 }
 
+export async function searchProcessInstances({ processDefinitionKey, businessId, state } = {}) {
+    const definitionFilter = processDefinitionKey
+        ? (/^\d+$/.test(String(processDefinitionKey))
+            ? { processDefinitionKey: String(processDefinitionKey) }
+            : { processDefinitionId: String(processDefinitionKey) })
+        : {};
+    const response = await post("/process-instances/search", {
+        filter: {
+            ...definitionFilter,
+            ...(businessId ? { businessId: String(businessId) } : {}),
+            ...(state ? { state } : {}),
+        },
+        page: { limit: 1 },
+    });
+    return unwrap(response)?.items || [];
+}
+
 export async function camunda8InboxResponse({ assignee, limit = 100 } = {}) {
     return { data: { C_STATUS: "SUCCESS", C_DATA: { taskListOrder: await searchTasks({ assignee, limit }) } } };
 }
 
 export async function getTask(taskKey) {
     const task = unwrap(await get(`/user-tasks/${encodeURIComponent(taskKey)}`));
-    const variables = unwrap(await post(
-        `/user-tasks/${encodeURIComponent(taskKey)}/effective-variables/search`,
-        { page: { limit: 1000 } },
-    ));
+    const [variables, processInstance] = await Promise.all([
+        post(
+            `/user-tasks/${encodeURIComponent(taskKey)}/effective-variables/search`,
+            { page: { limit: 1000 } },
+        ).then(unwrap),
+        task?.processInstanceKey
+            ? get(`/process-instances/${encodeURIComponent(task.processInstanceKey)}`)
+                .then(unwrap)
+                .catch(() => null)
+            : Promise.resolve(null),
+    ]);
     const values = {};
     (variables?.items ?? []).forEach(variable => {
-        values[variable.name] = variable.value;
+        let value = variable.value;
+        if (typeof value === "string") {
+            try { value = JSON.parse(value); } catch { /* keep plain text */ }
+        }
+        values[variable.name] = value;
     });
-    return { ...mapTask(task), variables: values };
+    const mappedTask = mapTask(task);
+    return {
+        ...mappedTask,
+        business_key: mappedTask.business_key || values.businessId || values.business_key || "",
+        process_start_date:
+            processInstance?.startDate ||
+            processInstance?.start_date ||
+            processInstance?.creationDate ||
+            "",
+        variables: values,
+    };
 }
 
 export const completeTask = (taskKey, variables = {}) =>
@@ -176,10 +240,10 @@ export const updateTask = (taskKey, data) =>
 
 export const startProcess = ({ processDefinitionKey, variables = {}, businessId }) =>
     post("/process-instances", {
-        ...( /^\d+$/.test(String(processDefinitionKey))
+        ...(/^\d+$/.test(String(processDefinitionKey))
             ? { processDefinitionKey }
             : { processDefinitionId: processDefinitionKey }),
-        variables,
-        ...(businessId ? { businessId } : {}),
+        variables: normalizeProcessInstanceVariables(variables),
+        businessId,
     });
 

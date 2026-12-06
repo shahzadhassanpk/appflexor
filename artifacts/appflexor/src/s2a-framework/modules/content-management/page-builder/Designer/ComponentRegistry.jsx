@@ -8,7 +8,7 @@ import { makeid } from "../../../../utils/utils";
 import Processes from "../../../camunda/Processes";
 const ProcessDashboard = lazy(
     () =>
-        import("../../../camunda/cam7/ProcessDashboard/index"),
+        import("../../../camunda/ProcessDashboardWrapper"),
 );
 const ContentViewer = lazy(
     () =>

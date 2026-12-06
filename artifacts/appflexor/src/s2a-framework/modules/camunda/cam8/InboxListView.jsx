@@ -11,7 +11,7 @@ import { filterArrayByTerms, tryParseJSONObject } from "../../../utils/utils";
 import { eventBus } from "../../../eventBus";
 import "../inbox-style.css";
 import { Interweave } from "interweave";
-import { camunda8Request } from "./camunda8Api";
+import { camunda8Request, getTask, searchProcessInstances, startProcess } from "./camunda8Api";
 
 const PROCESS_URGENCY_LEVELS = ["High", "Medium", "Low"];
 const DEFAULT_PROCESS_SLA_LEVEL = "Low";
@@ -95,6 +95,7 @@ function RenderListView({
     const selectedTaskId = safeSelectedTask?.id || "";
     const safeTaskList = Array.isArray(taskList) ? taskList : [];
     const safeProcessList = Array.isArray(processList) ? processList : [];
+    const catalogProcessList = safeProcessList;
     const [expandedProcessDescriptionId, setExpandedProcessDescriptionId] = useState("");
     const [processCatalogSearch, setProcessCatalogSearch] = useState("");
     const [processCatalogPage, setProcessCatalogPage] = useState(1);
@@ -275,45 +276,18 @@ function RenderListView({
             );
         }
 
-        const query = new URLSearchParams({
-            businessKey: draft.business_key,
+        const activeInstances = await searchProcessInstances({
+            businessId: draft.business_key,
             processDefinitionKey: draft.process_key,
-            active: "true",
+            state: "ACTIVE",
         });
-
-        async function findInstances(path) {
-            const response = await camunda8Request({ path, method: "GET" });
-            const status = response?.data?.C_STATUS || response?.data?.status;
-            if (status && status !== "SUCCESS") {
-                throw new Error(
-                    response?.data?.C_MESSAGE ||
-                    response?.data?.message ||
-                    "Unable to confirm whether this process was already started.",
-                );
-            }
-            const payload = response?.data || {};
-            const instances = [
-                payload?.C_DATA?.processInstances,
-                payload?.C_DATA,
-                payload?.data?.processInstances,
-                payload?.data,
-                payload,
-            ].find(Array.isArray);
-            return Array.isArray(instances) ? instances : [];
-        }
-
-        const activeInstances = await findInstances(
-            `/process-instance?${query.toString()}`,
-        );
         if (activeInstances.length > 0) return true;
 
-        const historicQuery = new URLSearchParams({
+        const historicInstances = await searchProcessInstances({
+            businessId: draft.business_key,
             processDefinitionKey: draft.process_key,
-            processInstanceBusinessKey: draft.business_key,
+            state: "COMPLETED",
         });
-        const historicInstances = await findInstances(
-            `/history/process-instance?${historicQuery.toString()}`,
-        );
         return historicInstances.length > 0;
     }, [appContext?.tenantSubscription?.tenant_id]);
 
@@ -432,11 +406,10 @@ function RenderListView({
                 await finishSuccessfulStart();
                 return;
             }
-            const path = `/process-definition/key/${processKey}/start`;
-            const response = await camunda8Request({
-                path,
-                method: "POST",
-                data: { businessKey: draft.business_key, variables },
+            const response = await startProcess({
+                processDefinitionKey: processKey,
+                variables,
+                businessId: draft.business_key,
             });
             const status = response?.data?.C_STATUS || response?.data?.status;
             const message =
@@ -565,7 +538,11 @@ function RenderListView({
     // ── Helpers ──────────────────────────────────────
     function getTaskVariableValue(task, name) {
         const variable = task?.variables?.[name];
-        return variable?.value !== undefined ? variable.value : variable;
+        let value = variable?.value !== undefined ? variable.value : variable;
+        if (typeof value === "string") {
+            try { value = JSON.parse(value); } catch { /* keep plain text */ }
+        }
+        return value;
     }
 
     function getPriorityLevel(task) {
@@ -706,8 +683,8 @@ function RenderListView({
     const pagedTasks = localFiltered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
     const grouped = groupTasksByDue(pagedTasks);
     const safeTaskListLength = safeTaskList.length;
-    const safeProcessListLength = safeProcessList.length;
-    const selectedStartProcess = safeProcessList.find(
+    const safeProcessListLength = catalogProcessList.length;
+    const selectedStartProcess = catalogProcessList.find(
         process => process.id === selectedProcessId,
     );
     const selectedStartUrgencyLevels = getProcessUrgencyLevels(
@@ -729,7 +706,7 @@ function RenderListView({
     });
     const hasInboxItems = safeTaskListLength > 0 || pendingDrafts.length > 0;
     const normalizedProcessCatalogSearch = processCatalogSearch.trim().toLowerCase();
-    const filteredProcessList = safeProcessList.filter(process => {
+    const filteredProcessList = catalogProcessList.filter(process => {
         if (!normalizedProcessCatalogSearch) return true;
 
         return [
@@ -946,13 +923,38 @@ function RenderListView({
 
     function handleTaskSelection(task) {
         setSelectedPendingDraft(null);
-        setSelectedTask(task);
+        const selectedTask = {
+            ...task,
+            business_key: task?.business_key || task?.businessId || "",
+        };
+        setSelectedTask(selectedTask);
         setCurrentProcessState({
             initial: false,
             start: false,
             step: true,
             loading: false,
         });
+
+        // The C8 task search response does not include effective process
+        // variables. Load the selected task from the native C8 endpoint so
+        // CommentBox receives slaLevels, priority and businessId.
+        if (task?.id) {
+            getTask(task.id)
+                .then(detail => {
+                    setSelectedTask(previous => previous?.id === task.id
+                        ? {
+                            ...previous,
+                            ...detail,
+                            business_key: detail?.business_key || previous.business_key || "",
+                            variables: {
+                                ...(previous.variables || {}),
+                                ...(detail?.variables || {}),
+                            },
+                        }
+                        : previous);
+                })
+                .catch(error => console.error("Camunda 8 task detail load error:", error));
+        }
     }
 
     // Event handlers
@@ -1056,12 +1058,14 @@ function RenderListView({
                     <i className={`fa-solid fa-chevron-down inbox-group-chevron ${isCollapsed ? "collapsed" : ""}`}></i>
                 </div>
                 {!isCollapsed && tasks.map(currentTask => {
-                    const assigneeKey = currentTask.assignee || currentTask.variables?.["assignee"] || "";
-                    const requesterKey = currentTask.requestor ||
-                        currentTask.variables?.requestor ||
-                        currentTask.requester ||
-                        currentTask.variables?.requester ||
-                        currentTask.variables?.requested_by ||
+                    const displayTask = currentTask.id === selectedTaskId
+                        ? safeSelectedTask
+                        : currentTask;
+                    const assigneeKey = displayTask.assignee || getTaskVariableValue(displayTask, "assignee") || "";
+                    const requesterKey = displayTask.requestor ||
+                        getTaskVariableValue(displayTask, "requestor") ||
+                        displayTask.requester ||
+                        getTaskVariableValue(displayTask, "requested_by") ||
                         currentTask.createdby ||
                         currentTask.created_by ||
                         "";
@@ -1134,7 +1138,7 @@ function RenderListView({
     }
 
     function getDraftProcess(draft) {
-        return safeProcessList.find(process =>
+        return catalogProcessList.find(process =>
             process.id === draft?.process_definition_id ||
             process.process_key === draft?.process_key ||
             process.key === draft?.process_key,
@@ -1753,6 +1757,7 @@ function RenderListView({
                                     id="task-comment-panel"
                                     className="col-sm-3 comment-panel">
                                     <CommentBox
+                                        key={`${selectedTask.id}-${selectedTask.business_key || ""}`}
                                         task={selectedTask}
                                         getProfileImage={getProfileImage}
                                         getDisplayName={getDisplayName}

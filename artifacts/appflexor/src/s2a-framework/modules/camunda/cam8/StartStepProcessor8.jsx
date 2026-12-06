@@ -8,7 +8,7 @@ import { ErrorBoundary } from "../../../utils/ErrorBoundry";
 import { AppContext } from "../../../../AppContext";
 import ProcessFormViewer from "../../data-management/form-builder/Forms/FormViewer/ProcessFormViewer";
 import { modeType } from "../../data-management/form-builder/Forms/FormViewer/constants";
-import { camunda8Request } from "./camunda8Api";
+import { camunda8Request, searchProcessInstances, startProcess } from "./camunda8Api";
 import { actions } from "../constants";
 import { getProcessVariablesFromData } from "../helperFunctions";
 function StartStepProcessor({
@@ -228,9 +228,6 @@ function StartStepProcessor({
 
     // api calls bpm-service
     function startProcessInstance(businessKey, taskVariables, processKey) {
-        let path = "";
-
-        path = `/process-definition/key/${processKey}/start`;
         let variables = normalizeStartVariables(
             taskVariables ? taskVariables : camundaVars,
         );
@@ -239,16 +236,11 @@ function StartStepProcessor({
             type: "string",
         };
 
-        const dataRequest = {
-            path,
-            method: "POST",
-            data: {
-                // businessKey: "test",
-                businessKey: businessKey,
-                variables: variables,
-            },
-        };
-        return camunda8Request(dataRequest);
+        return startProcess({
+            processDefinitionKey: processKey,
+            variables,
+            businessId: businessKey,
+        });
     }
 
     function buildStartVariables(taskVariables) {
@@ -381,52 +373,19 @@ function StartStepProcessor({
     }
 
     async function processInstanceExists(draft) {
-        const activeQuery = new URLSearchParams({
-            businessKey: draft.business_key,
+        if ((await searchProcessInstances({
+            businessId: draft.business_key,
             processDefinitionKey: draft.process_key,
-            active: "true",
-        });
-
-        async function findInstances(path) {
-            const response = await camunda8Request({ path, method: "GET" });
-            const status = response?.data?.C_STATUS || response?.data?.status;
-            if (status && status !== "SUCCESS") {
-                throw new Error(
-                    response?.data?.C_MESSAGE ||
-                    response?.data?.message ||
-                    "Unable to confirm whether this process was already started.",
-                );
-            }
-            const payload = response?.data || {};
-            return [
-                payload?.C_DATA?.processInstances,
-                payload?.C_DATA,
-                payload?.data?.processInstances,
-                payload?.data,
-                payload,
-            ].find(Array.isArray) || [];
-        }
-
-        if (
-            (await findInstances(
-                `/process-instance?${activeQuery.toString()}`,
-            )).length > 0
-        ) {
+            state: "ACTIVE",
+        })).length > 0) {
             return true;
         }
 
-        const historicQuery = new URLSearchParams({
+        return (await searchProcessInstances({
+            businessId: draft.business_key,
             processDefinitionKey: draft.process_key,
-            processInstanceBusinessKey: draft.business_key,
-        });
-
-        return (
-            (
-                await findInstances(
-                    `/history/process-instance?${historicQuery.toString()}`,
-                )
-            ).length > 0
-        );
+            state: "COMPLETED",
+        })).length > 0;
     }
 
     async function completeStartedDraft(draft) {

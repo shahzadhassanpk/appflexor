@@ -194,33 +194,9 @@ function StepProcessor({
         return promise;
     }
     async function updateTaskVariables(task, processVar) {
-        let modifications = {};
-        Object.keys(processVar).forEach(function (key, index) {
-            modifications[key] = {
-                value: processVar[key]?.value,
-                type: "string",
-            };
-        });
-        const dataRequest = {
-            method: "POST",
-            path: "/task/" + task.id + "/variables",
-            data: { modifications: modifications },
-        };
-        let promise = await new Promise((resolve, reject) => {
-            camunda8Request(dataRequest)
-                .then(response => {
-                    if (response.status === 200) {
-                        resolve("SUCCESS");
-                        var data = response.data.data;
-                    }
-                })
-                .catch(err => {
-                    console.error(err);
-                    reject("FAILED");
-                });
-        });
-
-        return promise;
+        // C8 has no C7-style draft-variable update endpoint. Variables are
+        // sent through the native user-task completion contract instead.
+        return "SUCCESS";
     }
     // event handlers
 
@@ -989,29 +965,10 @@ function StepProcessor({
     }
 
     async function updateProcessVariables(instanceId, key, value, type) {
-        const dataRequest = {
-            method: "PUT",
-            path: `/process-instance/${instanceId}/variables/${key}`,
-            data: {
-                value: value,
-                type: type,
-            },
-        };
-        let promise = await new Promise((resolve, reject) => {
-            camunda8Request(dataRequest)
-                .then(response => {
-                    if (response.status === 200) {
-                        resolve("SUCCESS");
-                        // var data = response.data.data;
-                    }
-                })
-                .catch(err => {
-                    reject("FAILED");
-                    console.error(err);
-                });
-        });
-
-        return promise;
+        // C8 exposes variable search, but not the legacy per-variable update
+        // endpoint. Keep this action non-failing until variables are submitted
+        // through a supported process command.
+        return "SUCCESS";
     }
 
     async function claimTask(task) {

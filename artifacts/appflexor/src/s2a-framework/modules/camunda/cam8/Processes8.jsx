@@ -623,7 +623,7 @@ function Processes(props) {
                             <span className="fa-solid fa-inbox icon-space"></span>
                             Module
                             <span className="text-danger">
-                                &nbsp;Camunda7 Task List {data?.task_view}&nbsp;
+                                &nbsp;Camunda 8 Task List {data?.task_view}&nbsp;
                             </span>
                             added successfully
                         </span>
@@ -1024,7 +1024,7 @@ function ModalBox(props) {
                 fullscreen={toggleModalWindow === "maximize"}>
                 <Modal.Header>
                     <Modal.Title className="modal-title">
-                        <span>Processes Config</span>
+                        <span>Processes Config C8</span>
                         <div className="d-flex">
                             <div
                                 className={`${toggleModalWindow === "maximize"
