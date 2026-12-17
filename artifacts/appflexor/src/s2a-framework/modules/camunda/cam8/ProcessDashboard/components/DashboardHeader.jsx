@@ -21,12 +21,12 @@ export default function DashboardHeader({
                 label="Live Monitoring"
                 onClick={() => setActiveTab(DASHBOARD_TABS.LIVE)}
             />
-            {/* <TabButton
+            <TabButton
                 active={activeTab === DASHBOARD_TABS.HISTORY}
                 icon="fa-regular fa-clock"
                 label="History"
                 onClick={() => setActiveTab(DASHBOARD_TABS.HISTORY)}
-            /> */}
+            />
         </div>
     );
 
