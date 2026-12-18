@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0zi740f" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.28.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:collaboration id="Collaboration_1tqu5ok">
+    <bpmn:participant id="Participant_00brycf" name="KYC Onboarding" processRef="kyc_onboarding" />
+  </bpmn:collaboration>
+  <bpmn:process id="kyc_onboarding" name="KYC Onboarding" isExecutable="true" camunda:historyTimeToLive="1">
+    <bpmn:laneSet id="LaneSet_0ifuobk">
+      <bpmn:lane id="Lane_1xcrekq">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_0rjkk0y</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_0d97xg1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0n6ifkr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1wapgwd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_0q5bluh</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1oku31x</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_0pvr02l</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_13g6de8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_0smd01c</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1uctgg5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_0fesa98</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0r04g6s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_08hm9wf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_1l6erb9</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_1" name="Lead Won">
+      <bpmn:outgoing>Flow_1cm3r1h</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_0rjkk0y">
+      <bpmn:incoming>Flow_0zvdofi</bpmn:incoming>
+      <bpmn:outgoing>Flow_06r9rhc</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1ah2pr7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_0d97xg1">
+      <bpmn:incoming>Flow_1cm3r1h</bpmn:incoming>
+      <bpmn:incoming>Flow_06r9rhc</bpmn:incoming>
+      <bpmn:incoming>Flow_1ucuw8m</bpmn:incoming>
+      <bpmn:outgoing>Flow_1mk53ze</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Activity_0n6ifkr" name="AI Document Screening" camunda:asyncBefore="true" camunda:type="external" camunda:topic="appflexor.connector">
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="appflexor.worker.meta">{"title":"AppFlexor Connector (kyc.ai.screen)","connector.topic":"kyc.ai.screen"}</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1asop2t</bpmn:incoming>
+      <bpmn:outgoing>Flow_0zvdofi</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1cm3r1h" sourceRef="StartEvent_1" targetRef="Gateway_0d97xg1" />
+    <bpmn:sequenceFlow id="Flow_1asop2t" sourceRef="Activity_0r04g6s" targetRef="Activity_0n6ifkr" />
+    <bpmn:sequenceFlow id="Flow_0zvdofi" name="Approved ?" sourceRef="Activity_0n6ifkr" targetRef="Gateway_0rjkk0y" />
+    <bpmn:sequenceFlow id="Flow_06r9rhc" name="No" sourceRef="Gateway_0rjkk0y" targetRef="Gateway_0d97xg1">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${aiApproved == 'No'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1ah2pr7" name="Yes" sourceRef="Gateway_0rjkk0y" targetRef="Activity_1wapgwd">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${aiApproved == 'Yes'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1uvsiw2" sourceRef="Activity_13g6de8" targetRef="Event_0smd01c" />
+    <bpmn:sequenceFlow id="Flow_0mbztzq" sourceRef="Event_08hm9wf" targetRef="Activity_13g6de8" />
+    <bpmn:sequenceFlow id="Flow_1ucuw8m" name="No" sourceRef="Gateway_0q5bluh" targetRef="Gateway_0d97xg1">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${complianceApproved == 'REJECTED'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1mk53ze" sourceRef="Gateway_0d97xg1" targetRef="Activity_0r04g6s" />
+    <bpmn:sequenceFlow id="Flow_1469zje" sourceRef="Event_1l6erb9" targetRef="Activity_1uctgg5" />
+    <bpmn:userTask id="Activity_1wapgwd" name="Compliance Review" camunda:formKey="kyc_compliance_review" camunda:assignee="admin">
+      <bpmn:incoming>Flow_1ah2pr7</bpmn:incoming>
+      <bpmn:outgoing>Flow_01fcxnq</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_0q5bluh">
+      <bpmn:incoming>Flow_01fcxnq</bpmn:incoming>
+      <bpmn:outgoing>Flow_19wt6gk</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1ucuw8m</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Activity_1oku31x" name="Update KYC in CRM" camunda:asyncBefore="true" camunda:type="external" camunda:topic="appflexor.connector">
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="appflexor.worker.meta">{"title":"AppFlexor Connector (kyc.crm.update)","connector.topic":"kyc.crm.update"}</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_19wt6gk</bpmn:incoming>
+      <bpmn:outgoing>Flow_1hxjrhb</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_0pvr02l">
+      <bpmn:incoming>Flow_1hxjrhb</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01fcxnq" name="Approved ?" sourceRef="Activity_1wapgwd" targetRef="Gateway_0q5bluh" />
+    <bpmn:sequenceFlow id="Flow_19wt6gk" name="Yes" sourceRef="Gateway_0q5bluh" targetRef="Activity_1oku31x">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${complianceApproved == 'APPROVED'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1hxjrhb" sourceRef="Activity_1oku31x" targetRef="Event_0pvr02l" />
+    <bpmn:serviceTask id="Activity_13g6de8" name="Send Reminder Email" camunda:type="external" camunda:topic="appflexor.connector">
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="appflexor.worker.meta">{"title":"AppFlexor Connector (kyc.reminder.email)","connector.topic":"kyc.reminder.email"}</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0mbztzq</bpmn:incoming>
+      <bpmn:outgoing>Flow_1uvsiw2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_0smd01c">
+      <bpmn:incoming>Flow_1uvsiw2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Activity_1uctgg5" name="Email KYC Upload Link" camunda:type="external" camunda:topic="appflexor.connector">
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="appflexor.worker.meta">{"title":"AppFlexor Connector (kyc.upload.email)","connector.topic":"kyc.upload.email"}</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1469zje</bpmn:incoming>
+      <bpmn:outgoing>Flow_0oa8j35</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_0oa8j35" sourceRef="Activity_1uctgg5" targetRef="Event_0fesa98" />
+    <bpmn:endEvent id="Event_0fesa98">
+      <bpmn:incoming>Flow_0oa8j35</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Activity_0r04g6s" name="Upload Documents" camunda:formKey="kyc_upload" camunda:assignee="guest">
+      <bpmn:incoming>Flow_1mk53ze</bpmn:incoming>
+      <bpmn:outgoing>Flow_1asop2t</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Event_08hm9wf" cancelActivity="false" attachedToRef="Activity_0r04g6s">
+      <bpmn:outgoing>Flow_0mbztzq</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_1l2t5tl">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_1l6erb9" cancelActivity="false" attachedToRef="Activity_0r04g6s">
+      <bpmn:outgoing>Flow_1469zje</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_0oafbr8">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1tqu5ok">
+      <bpmndi:BPMNShape id="Participant_00brycf_di" bpmnElement="Participant_00brycf" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="920" height="600" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1xcrekq_di" bpmnElement="Lane_1xcrekq" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="890" height="600" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="230" y="187" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="223" y="230" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0rjkk0y_di" bpmnElement="Gateway_0rjkk0y" isMarkerVisible="true">
+        <dc:Bounds x="863" y="180" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0d97xg1_di" bpmnElement="Gateway_0d97xg1" isMarkerVisible="true">
+        <dc:Bounds x="303" y="180" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1jtbnqk_di" bpmnElement="Activity_0n6ifkr">
+        <dc:Bounds x="698" y="165" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0woykl1_di" bpmnElement="Activity_1wapgwd">
+        <dc:Bounds x="710" y="380" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0q5bluh_di" bpmnElement="Gateway_0q5bluh" isMarkerVisible="true">
+        <dc:Bounds x="735" y="505" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_064w76p_di" bpmnElement="Activity_1oku31x">
+        <dc:Bounds x="860" y="490" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0pvr02l_di" bpmnElement="Event_0pvr02l">
+        <dc:Bounds x="1002" y="512" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0n47stl_di" bpmnElement="Activity_13g6de8">
+        <dc:Bounds x="570" y="380" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0smd01c_di" bpmnElement="Event_0smd01c">
+        <dc:Bounds x="482" y="402" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1fnls6e_di" bpmnElement="Activity_1uctgg5">
+        <dc:Bounds x="430" y="282" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0fesa98_di" bpmnElement="Event_0fesa98">
+        <dc:Bounds x="362" y="304" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0p45epq_di" bpmnElement="Activity_0r04g6s">
+        <dc:Bounds x="548" y="165" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_085bses_di" bpmnElement="Event_08hm9wf">
+        <dc:Bounds x="602" y="227" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0cw73ab_di" bpmnElement="Event_1l6erb9">
+        <dc:Bounds x="552" y="227" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1cm3r1h_di" bpmnElement="Flow_1cm3r1h">
+        <di:waypoint x="266" y="205" />
+        <di:waypoint x="303" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1asop2t_di" bpmnElement="Flow_1asop2t">
+        <di:waypoint x="648" y="205" />
+        <di:waypoint x="698" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0zvdofi_di" bpmnElement="Flow_0zvdofi">
+        <di:waypoint x="798" y="205" />
+        <di:waypoint x="863" y="205" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="802" y="187" width="57" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06r9rhc_di" bpmnElement="Flow_06r9rhc">
+        <di:waypoint x="888" y="180" />
+        <di:waypoint x="888" y="105" />
+        <di:waypoint x="328" y="105" />
+        <di:waypoint x="328" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="895" y="153" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ah2pr7_di" bpmnElement="Flow_1ah2pr7">
+        <di:waypoint x="888" y="230" />
+        <di:waypoint x="888" y="420" />
+        <di:waypoint x="810" y="420" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="894" y="285" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1uvsiw2_di" bpmnElement="Flow_1uvsiw2">
+        <di:waypoint x="570" y="420" />
+        <di:waypoint x="518" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0mbztzq_di" bpmnElement="Flow_0mbztzq">
+        <di:waypoint x="620" y="263" />
+        <di:waypoint x="620" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ucuw8m_di" bpmnElement="Flow_1ucuw8m">
+        <di:waypoint x="735" y="530" />
+        <di:waypoint x="328" y="530" />
+        <di:waypoint x="328" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="702" y="512" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1mk53ze_di" bpmnElement="Flow_1mk53ze">
+        <di:waypoint x="353" y="205" />
+        <di:waypoint x="548" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1469zje_di" bpmnElement="Flow_1469zje">
+        <di:waypoint x="570" y="263" />
+        <di:waypoint x="570" y="322" />
+        <di:waypoint x="530" y="322" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01fcxnq_di" bpmnElement="Flow_01fcxnq">
+        <di:waypoint x="760" y="460" />
+        <di:waypoint x="760" y="505" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="772" y="478" width="56" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19wt6gk_di" bpmnElement="Flow_19wt6gk">
+        <di:waypoint x="785" y="530" />
+        <di:waypoint x="860" y="530" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="814" y="512" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1hxjrhb_di" bpmnElement="Flow_1hxjrhb">
+        <di:waypoint x="960" y="530" />
+        <di:waypoint x="1002" y="530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0oa8j35_di" bpmnElement="Flow_0oa8j35">
+        <di:waypoint x="430" y="322" />
+        <di:waypoint x="398" y="322" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

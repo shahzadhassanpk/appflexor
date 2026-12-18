@@ -23,6 +23,7 @@ import FormViewer, {
 import ProcessFormViewer from "../../data-management/form-builder/Forms/FormViewer/ProcessFormViewer";
 import VariableForm from "../../data-management/form-builder/Forms/VariableForm";
 import { BPM_API_URL } from "../CamundaConfig";
+import { camundaRequest } from "../../process-monitor/services/camundaApi";
 // import { typeMappings } from "./StartStepProcessor";
 import { actions } from "../constants";
 import { getProcessVariablesFromData } from "../helperFunctions";
@@ -41,6 +42,7 @@ function StepProcessor({
         id: "",
         username: "",
     },
+    saveButtonLabel = "Save as Draft",
 }) {
     const processInitialState = {
         name: "",
@@ -130,8 +132,9 @@ function StepProcessor({
 
     useEffect(() => {
         if (!isEmpty(processTask)) {
-            if (processTask.formKey && task.business_key) {
-                getRecordId(task.business_key, processTask.formKey);
+            debugger;
+            if (processTask.formKey) {
+                getRecordId(processTask?.business_key || processTask?.processInstanceId, processTask.formKey);
             }
         }
     }, [processTask]);
@@ -224,11 +227,12 @@ function StepProcessor({
             componentsData,
         );
         if (actionType === actions.complete) {
+            debugger;
             if (recordId === "new") {
                 const { status, id } = await updateBusinessKey(
                     state,
                     formDetails,
-                    task.business_key,
+                    task.business_key || processTask.processInstanceId,
                 );
 
                 if (status === "SUCCESS") {
@@ -310,8 +314,7 @@ function StepProcessor({
                 const { status, id } = await updateBusinessKey(
                     state,
                     formDetails,
-                    task.business_key,
-                );
+                    processTask.businessKey || processTask.processInstanceId);
 
                 if (status === "SUCCESS") {
                     setRecordId(id);
@@ -576,7 +579,7 @@ function StepProcessor({
                                     className="px-1 mx-2 btn btn-sm button-theme"
                                     onClick={() => handleAssignTask(task)}
                                     data-bs-dismiss="modal"
-                                    // disabled={!taskVariables.userId}
+                                // disabled={!taskVariables.userId}
                                 >
                                     Assign
                                 </button>
@@ -612,7 +615,7 @@ function StepProcessor({
                                     className="px-2 mx-2 btn btn-sm button-theme"
                                     onClick={() => handleUpdateDueDate(task)}
                                     data-bs-dismiss="modal"
-                                    // disabled={!taskVariables.userId}
+                                // disabled={!taskVariables.userId}
                                 >
                                     OK
                                 </button>
@@ -654,7 +657,7 @@ function StepProcessor({
                                             handleUpdateFollowUpDate(task)
                                         }
                                         data-bs-dismiss="modal"
-                                        // disabled={!taskVariables.userId}
+                                    // disabled={!taskVariables.userId}
                                     >
                                         OK
                                     </button>
@@ -727,6 +730,7 @@ function StepProcessor({
     // api calls  app-service
 
     async function updateBusinessKey(formData, formDetails, businessKey) {
+        debugger;
         let fieldsData = { ...formData, business_key: businessKey };
 
         let request = {};
@@ -753,7 +757,7 @@ function StepProcessor({
             axios
                 .post(
                     API_URL +
-                        "?service.key=update.formData&updateBusinessKey=true",
+                    "?service.key=update.formData&updateBusinessKey=true",
                     request,
                 )
                 .then(response => {
@@ -775,6 +779,10 @@ function StepProcessor({
     }
 
     function getRecordId(id, _formKey) {
+        if (!id) {
+            setRecordId("new");
+            return;
+        }
         var dataRequest = {
             dataKeys: [
                 {
@@ -873,58 +881,25 @@ function StepProcessor({
 
     // api calls bpm-service
     async function getTaskData(task) {
-        const req1 = {
-            method: "GET",
-            path: `/task/${task.id}`,
-            data: {},
-        };
-        // const req2 = {
-        //     method: "GET",
-        //     path: `/process-instance/${task.instance_id}/variables`,
-        //     data: {},
-        // };
-        // const req2 = {
-        //     method: "GET",
-        //     path: `/process-instance/${task.instance_id}/variables`,
-        //     data: {},
-        // };
+        try {
+            const response = await camundaRequest(`/task/${encodeURIComponent(task.id)}`);
+            const processTask = response?.task?.data || response?.task || response?.data || response;
 
-        const dataKeys = [];
+            if (processTask) {
+                setProcessTask(processTask);
+            } else {
+                setProcessTask(processInitialState);
+            }
 
-        dataKeys.push({ key: "task", request: req1 });
-        // dataKeys.push({ key: "processInsVars", request: req2 });
-        // dataKeys.push({ key: "processInsVars", request: req2 });
-        const dataRequest = { dataKeys: dataKeys };
-        let promise = await new Promise((resolve, reject) => {
-            axios
-                .post(
-                    BPM_API_URL + "?service.key=bpm.multiKey.data",
-                    dataRequest,
-                )
-                .then(response => {
-                    if (response.status === 200) {
-                        const _task = response.data.task.data;
-                        // const vars = response.data.processInsVars.data;
-                        // const vars = response.data.processInsVars.data;
-                        if (_task) {
-                            setProcessTask(_task);
-                        } else {
-                            setProcessTask(processInitialState);
-                        }
-                        setProcessInsVars(task.variables);
-                        resolve({
-                            status: "SUCCESS",
-                            data: _task.formKey,
-                        });
-                    }
-                })
-                .catch(err => {
-                    reject({ status: "FAILED" });
-                    console.error(err);
-                });
-        });
-
-        return promise;
+            setProcessInsVars(task.variables || {});
+            return {
+                status: "SUCCESS",
+                data: processTask?.formKey || processTask?.form_key || "",
+            };
+        } catch (error) {
+            console.error(error);
+            throw { status: "FAILED" };
+        }
     }
 
     async function completeTask(task, taskVariables) {
@@ -1204,12 +1179,13 @@ function StepProcessor({
     }
 
     function renderFormViewer() {
-        if (processTask.formKey === "" || recordId === "") {
-            return <span>Loading...</span>;
+        if (processTask.formKey === "") {
+            return <span>Loading please wait...</span>;
         }
 
         return (
             <ProcessFormViewer
+                key={`${processTask.formKey}-${recordId}`}
                 formKey={processTask.formKey}
                 businessKey={recordId}
                 handleActions={handleFormActions}
@@ -1218,6 +1194,7 @@ function StepProcessor({
                 processConfig={{
                     showActions: true,
                     showDraftButton: true,
+                    draftButtonLabel: saveButtonLabel,
                     allowComplete:
                         task.assignee === userDetails.username ? true : false,
                 }}
@@ -1239,68 +1216,72 @@ function StepProcessor({
                 {task.variables["task_name"]} */}
 
             {/* ── Task Header ──────────────────────────────── */}
-            <div className="s2a-task-header">
-                <button
-                    type="button"
-                    className="s2a-task-header-back"
-                    onClick={() => setShowComments(!showComments)}
-                    title={showComments ? "Collapse panel" : "Expand panel"}
-                    aria-expanded={showComments}
-                    aria-controls="task-comment-panel">
-                    <i className={`fa-solid fa-angles-${showComments ? "right" : "left"}`}></i>
-                </button>
-                {/* Col 1: task name + process badge + creator */}
-                <div className="s2a-task-header-centre">
-                    <div className="s2a-task-header-title-row">
-                        <span className="s2a-task-header-name">{task.task_name}</span>
-                        {task.process_name && (
-                            <span className="s2a-task-process-badge">{task.process_name}</span>
-                        )}
-                        {(() => {
-                            const pRaw = (task.variables?.priority || task.priority || "").toString().toLowerCase();
-                            const level = pRaw === "high" || pRaw === "1" ? "high"
-                                : pRaw === "low" || pRaw === "3" ? "low"
-                                : "medium";
-                            const label = { high: "High", medium: "Medium", low: "Low" }[level];
-                            const flagColor = { high: "#e05252", medium: "#d4820a", low: "#38a169" }[level];
-                            return (
-                                <span className="s2a-task-priority-flag" style={{ color: flagColor }}>
-                                    <i className="fa-solid fa-flag" style={{ fontSize: 11 }}></i>
-                                    {label}
-                                </span>
-                            );
-                        })()}
-                        {task.due_date && (() => {
-                            const due = new Date(task.due_date);
-                            const now = new Date();
-                            const timeStr = due.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-                            const dueDay = new Date(due); dueDay.setHours(0,0,0,0);
-                            const today  = new Date(now); today.setHours(0,0,0,0);
-                            const diff   = Math.round((dueDay - today) / 86400000);
-                            const dayLabel = diff === 0 ? "Today"
-                                : diff === 1 ? "Tomorrow"
-                                : diff === -1 ? "Yesterday"
-                                : diff > 1 && diff < 7
-                                    ? due.toLocaleDateString([], { weekday: "short" })
-                                    : due.toLocaleDateString([], { day: "numeric", month: "short" });
-                            const isOverdue = due < now;
-                            return (
-                                <span className={`s2a-task-due-label ${isOverdue ? "overdue" : ""}`}>
-                                    <i className="fa-regular fa-clock" style={{ fontSize: 11 }}></i>
-                                    Due {dayLabel}, {timeStr}
-                                </span>
-                            );
-                        })()}
-                    </div>
-                    <div className="s2a-task-header-meta">
-                        {/* {task.assignee
+            {!hideHeader && (
+                <>
+                    <div className="s2a-task-header">
+                        <button
+                            type="button"
+                            className="s2a-task-header-back"
+                            onClick={() => setShowComments(!showComments)}
+                            title={showComments ? "Collapse panel" : "Expand panel"}
+                            aria-expanded={showComments}
+                            aria-controls="task-comment-panel">
+                            <i className={`fa-solid fa-angles-${showComments ? "right" : "left"}`}></i>
+                        </button>
+                        {/* Col 1: task name + process badge + creator */}
+                        <div className="s2a-task-header-centre">
+                            <div className="s2a-task-header-title-row">
+                                <span className="s2a-task-header-name">{task.task_name}</span>
+                                {task.process_name && (
+                                    <span className="s2a-task-process-badge">{task.process_name}</span>
+                                )}
+                                {(() => {
+                                    const pRaw = (task.variables?.priority || task.priority || "").toString().toLowerCase();
+                                    const level = pRaw === "high" || pRaw === "1" ? "high"
+                                        : pRaw === "low" || pRaw === "3" ? "low"
+                                            : "medium";
+                                    const label = { high: "High", medium: "Medium", low: "Low" }[level];
+                                    const flagColor = { high: "#e05252", medium: "#d4820a", low: "#38a169" }[level];
+                                    return (
+                                        <span className="s2a-task-priority-flag" style={{ color: flagColor }}>
+                                            <i className="fa-solid fa-flag" style={{ fontSize: 11 }}></i>
+                                            {label}
+                                        </span>
+                                    );
+                                })()}
+                                {task.due_date && (() => {
+                                    const due = new Date(task.due_date);
+                                    const now = new Date();
+                                    const timeStr = due.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                                    const dueDay = new Date(due); dueDay.setHours(0, 0, 0, 0);
+                                    const today = new Date(now); today.setHours(0, 0, 0, 0);
+                                    const diff = Math.round((dueDay - today) / 86400000);
+                                    const dayLabel = diff === 0 ? "Today"
+                                        : diff === 1 ? "Tomorrow"
+                                            : diff === -1 ? "Yesterday"
+                                                : diff > 1 && diff < 7
+                                                    ? due.toLocaleDateString([], { weekday: "short" })
+                                                    : due.toLocaleDateString([], { day: "numeric", month: "short" });
+                                    const isOverdue = due < now;
+                                    return (
+                                        <span className={`s2a-task-due-label ${isOverdue ? "overdue" : ""}`}>
+                                            <i className="fa-regular fa-clock" style={{ fontSize: 11 }}></i>
+                                            Due {dayLabel}, {timeStr}
+                                        </span>
+                                    );
+                                })()}
+                            </div>
+                            <div className="s2a-task-header-meta">
+                                {/* {task.assignee
                             ? <>Created by <strong>{getDisplayName(task.assignee)}</strong> &bull; </>
                             : null} */}
-                        {/* {formatDateTimeForUserView(task.date_created)} */}
-                        
+                                {/* {formatDateTimeForUserView(task.date_created)} */}
+
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
+                </>)
+            }
             <div className="s2a-process-form">
                 <>
                     {!isEmpty(task) && !hideHeader && (
@@ -1433,8 +1414,8 @@ function StepProcessor({
                                                     }></span>
                                                 <span
                                                     className="pointer"
-                                                    // data-bs-toggle="tooltip"
-                                                    // data-bs-title="Assignee"
+                                                // data-bs-toggle="tooltip"
+                                                // data-bs-title="Assignee"
                                                 >
                                                     <span
                                                         // data-bs-toggle="modal"
@@ -1452,7 +1433,7 @@ function StepProcessor({
                                         (!task?.assignee ||
                                             (task?.assignee === "" &&
                                                 task?.assignee !==
-                                                    userDetails.username)) && (
+                                                userDetails.username)) && (
                                             <span
                                                 // data-bs-toggle="tooltip"
                                                 onClick={() =>
@@ -1477,7 +1458,7 @@ function StepProcessor({
                                         )}
                                     {userDetails &&
                                         task.assignee ===
-                                            userDetails.username && (
+                                        userDetails.username && (
                                             <span
                                                 // data-bs-toggle="tooltip"
                                                 data-bs-title="Uncalim task">

@@ -838,7 +838,7 @@ const ProcessFormViewer = ({
                                                                 : false
                                                         }>
                                                         <span>
-                                                            Save as Draft
+                                                            {processConfig.draftButtonLabel || "Save as Draft"}
                                                         </span>
                                                     </button>
                                                 )}

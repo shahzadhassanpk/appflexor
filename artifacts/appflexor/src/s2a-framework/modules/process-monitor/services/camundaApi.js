@@ -11,7 +11,7 @@ function unwrap(response) {
     if (["FAILED", "FAILURE", "ERROR"].includes(response.data?.C_STATUS) || response.data?.status === "ERROR") {
         throw new Error(response.data?.C_MESSAGE || response.data?.message || "Process engine request failed.");
     }
-    return response.data?.data ?? response.data;
+    return response.data?.C_DATA ?? response.data?.data ?? response.data;
 }
 
 export async function camundaRequest(path, options = {}) {

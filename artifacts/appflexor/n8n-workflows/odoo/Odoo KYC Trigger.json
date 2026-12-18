@@ -1,0 +1,215 @@
+{
+  "name": "Odoo KYC Trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://step2agility.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"id\": 1,\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.lead\",\n      \"search_read\",\n      [\n        [\n          [\"stage_id.name\", \"=\", \"Won\"],\n          [\"probability\", \"=\", 100],\n          [\"company_id\", \"=\", 8]\n        ]\n      ],\n      {\n        \"fields\": [\"id\", \"name\", \"partner_id\", \"email_from\", \"write_date\", \"stage_id\", \"probability\"]\n      }\n    ]\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -192,
+        -48
+      ],
+      "id": "ac611fd6-5896-43fe-86bf-191f824e3cfa",
+      "name": "Check Won"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        -32
+      ],
+      "id": "46e1cc10-d617-4cb0-9e2a-b93ebeef37e6",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://step2agility.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.stage\",\n      \"search\",\n      [\n        [\n          [\"name\", \"=ilike\", \"KYC\"]\n        ]\n      ],\n      {\n        \"limit\": 1,\n        \"context\": {\n          \"allowed_company_ids\": [8]\n        }\n      }\n    ]\n  },\n  \"id\": 1\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -192,
+        144
+      ],
+      "id": "0640caba-1115-40ac-81b4-ac2c3eab90ba",
+      "name": "Get KYC Stage ID"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nlet data = [];\nfor (const item of $input.all()) {\n  let stage_id = item.json.result[0];\n  data.push({stage_id})\n}\n\nreturn data;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        144
+      ],
+      "id": "0be4ee81-8881-47cd-a57a-7c8bfdc24b9f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nlet data = [];\nfor (const item of $input.all()) {\n  data = item.json.result;\n}\n\nreturn data;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        -48
+      ],
+      "id": "9d7d91a1-fced-40e4-accc-4b890b3850f7",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://step2agility.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.lead\",\n      \"write\",\n      [[{{ $json.id }}],\n        {\n          \"stage_id\": {{ $json.stage_id }}\n        }\n      ],\n      {\n        \"context\": {\n          \"allowed_company_ids\": [8]\n        }\n      }\n    ]\n  },\n  \"id\": 2\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        416,
+        -32
+      ],
+      "id": "9ab4c101-7379-4270-a5d3-c6a5a26795ab",
+      "name": "Move to KYC"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -464,
+        16
+      ],
+      "id": "8fb8ab5a-11a6-4449-9229-3653ff5a9e07",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Check Won": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get KYC Stage ID": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Move to KYC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check Won",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get KYC Stage ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false,
+    "redactCallerExecutions": true
+  },
+  "versionId": "31d4c3c4-91b8-4a01-8bcb-6be60f100c4b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fb7daf65d419fbfb0171d9b3ab59f48549b6234ec86bddd6c2ce5b7582311b7b"
+  },
+  "nodeGroups": [],
+  "id": "hz5QTQazv8bFyWmJ",
+  "tags": []
+}
