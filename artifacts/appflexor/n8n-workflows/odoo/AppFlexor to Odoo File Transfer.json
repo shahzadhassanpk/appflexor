@@ -1,0 +1,433 @@
+{
+  "name": "AppFlexor to Odoo File Transfer",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "=http://bpo.step2agility.com/file/service/kyc_approval/{{$json.business_key}}/{{ $json.file_name }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -288,
+        -192
+      ],
+      "id": "c0f4159a-fb97-4044-be2f-04716ffd2a99",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        160,
+        -48
+      ],
+      "id": "261a9161-7ec2-4063-a7a9-fe3e59cb5e32",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://step2agility.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    \"jsonrpc\": \"2.0\",\n    \"method\": \"call\",\n    \"params\": {\n      \"service\": \"object\",\n      \"method\": \"execute_kw\",\n      \"args\": [\n        \"erp_s2a\",\n        2,\n        \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n        \"ir.attachment\",\n        \"create\",\n        [\n          {\n            \"name\": $json.file_name,\n            \"type\": \"binary\",\n            \"datas\": $json.base64Data,\n            \"res_model\": \"crm.lead\",\n            \"res_id\": $json.lead_id,\n            \"description\": \"KYC Approved Document - \" + $json.category\n          }\n        ]\n      ]\n    },\n    \"id\": 1\n  })\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        368,
+        -48
+      ],
+      "id": "b59525dd-e5c8-414c-949f-65eaa658ac63",
+      "name": "Move to KYC"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "destinationKey": "base64Data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        -192
+      ],
+      "id": "315206d5-27b9-4ff5-8a66-0fac483f974d",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -912,
+        -128
+      ],
+      "id": "5479fa0c-3322-4e0a-a4de-350727b28832",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst docFields = {\n  \"cert_incorporation\": \"Certificate of Incorporation\",\n  \"tax_registeration\": \"Tax Registration Certificate\",\n  \"director_identity\": \"Director Identity\"\n};\nfor (const item of $input.all()) {\n  item.json.category = docFields[item.json.doc_field];\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        -32
+      ],
+      "id": "8366f92a-64ee-4279-8aa1-d185902e9a25",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -496,
+        -128
+      ],
+      "id": "436ef82c-6817-41ed-bd96-8ce329de92ff",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "attachments",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        -704,
+        -128
+      ],
+      "id": "4097179d-66e9-4d49-991c-8038daca54f9",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -160,
+        -528
+      ],
+      "id": "0d81093b-8a96-455e-a02c-7fdffb11fc4a",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "result",
+              "renameField": true,
+              "outputFieldName": "attachment_ids"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -368
+      ],
+      "id": "ee8c5547-22e9-44a4-8a8d-173497675ce9",
+      "name": "Aggregate"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "message": {
+            "kafkaTopic": "tenantshst00108-kyc.crm.update",
+            "payload": {
+              "activityId": "Activity_1oku31x",
+              "activityInstanceId": "Activity_1oku31x:0d31d791-fb7d-11f1-821f-2e7fe5256cdc",
+              "errorMessage": null,
+              "errorDetails": null,
+              "executionId": "0d31d790-fb7d-11f1-821f-2e7fe5256cdc",
+              "id": "0d3273d5-fb7d-11f1-821f-2e7fe5256cdc",
+              "lockExpirationTime": "2026-12-19T08:23:18.869+0000",
+              "createTime": "2026-12-19T07:23:13.609+0000",
+              "processDefinitionId": "kyc_onboarding:1:a4580f06-faf2-11f1-821f-2e7fe5256cdc",
+              "processDefinitionKey": "kyc_onboarding",
+              "processDefinitionVersionTag": null,
+              "processInstanceId": "0d020ac8-fb7c-11f1-821f-2e7fe5256cdc",
+              "retries": null,
+              "suspended": false,
+              "workerId": "appflexor-connector",
+              "topicName": "appflexor.connector",
+              "tenantId": "tenantshst00108",
+              "variables": {
+                "appflexor.worker.meta": {
+                  "type": "String",
+                  "value": "{\"title\":\"AppFlexor Connector (kyc.crm.update)\",\"connector.topic\":\"kyc.crm.update\"}",
+                  "valueInfo": {}
+                },
+                "partner_name": {
+                  "type": "String",
+                  "value": "1874",
+                  "valueInfo": {}
+                },
+                "slaLevels": {
+                  "type": "Json",
+                  "value": "{\"High\":{\"slaValue\":24,\"slaUnit\":\"hours\"},\"Medium\":{\"slaValue\":72,\"slaUnit\":\"hours\"},\"Low\":{\"slaValue\":7,\"slaUnit\":\"days\"}}",
+                  "valueInfo": {}
+                },
+                "complianceApproved": {
+                  "type": "String",
+                  "value": "APPROVED",
+                  "valueInfo": {}
+                },
+                "auditPrevVars": {
+                  "type": "String",
+                  "value": "{}",
+                  "valueInfo": {}
+                },
+                "cert_incorporation": {
+                  "type": "String",
+                  "value": "Incorporation Certificate.pdf;",
+                  "valueInfo": {}
+                },
+                "lead_name": {
+                  "type": "String",
+                  "value": "Apex Logistics Ltd - Annual Audit & Bookkeeping",
+                  "valueInfo": {}
+                },
+                "director_identity": {
+                  "type": "String",
+                  "value": "Director ID.pdf;",
+                  "valueInfo": {}
+                },
+                "priority": {
+                  "type": "String",
+                  "value": "High",
+                  "valueInfo": {}
+                },
+                "client_declaration": {
+                  "type": "String",
+                  "value": "true",
+                  "valueInfo": {}
+                },
+                "partner_id": {
+                  "type": "String",
+                  "value": "Demo Logistics Ltd",
+                  "valueInfo": {}
+                },
+                "reviewNotes": {
+                  "type": "String",
+                  "value": "Documents verified",
+                  "valueInfo": {}
+                },
+                "tax_registeration": {
+                  "type": "String",
+                  "value": "Tax Certificate.pdf;",
+                  "valueInfo": {}
+                },
+                "aiApproved": {
+                  "type": "String",
+                  "value": "Yes",
+                  "valueInfo": {}
+                },
+                "leadData": {
+                  "type": "Json",
+                  "value": "{\"partner_id\":1874,\"datemodified\":\"now()\",\"createdby\":null,\"partner_name\":\"Demo Logistics Ltd\",\"stage_id\":8,\"lead_name\":\"Apex Logistics Ltd - Annual Audit & Bookkeeping\",\"modifiedby\":null,\"id\":\"7c213cc4-b652-436d-a7cc-4a845ddce905\",\"datecreated\":\"now()\",\"business_key\":\"7c213cc4-b652-436d-a7cc-4a845ddce905\",\"lead_id\":38}",
+                  "valueInfo": {}
+                },
+                "lead_id": {
+                  "type": "String",
+                  "value": "38",
+                  "valueInfo": {}
+                }
+              },
+              "priority": 0,
+              "businessKey": "7c213cc4-b652-436d-a7cc-4a845ddce905",
+              "extensionProperties": {}
+            },
+            "isValid": true
+          },
+          "topic": "tenantshst00108-kyc.crm.update",
+          "attachments": [
+            {
+              "business_key": "7c213cc4-b652-436d-a7cc-4a845ddce905",
+              "doc_field": "cert_incorporation",
+              "file_name": "Incorporation Certificate.pdf",
+              "lead_id": "38"
+            },
+            {
+              "business_key": "7c213cc4-b652-436d-a7cc-4a845ddce905",
+              "doc_field": "tax_registeration",
+              "file_name": "Tax Certificate.pdf",
+              "lead_id": "38"
+            },
+            {
+              "business_key": "7c213cc4-b652-436d-a7cc-4a845ddce905",
+              "doc_field": "director_identity",
+              "file_name": "Director ID.pdf",
+              "lead_id": "38"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Move to KYC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move to KYC": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false,
+    "redactCallerExecutions": true
+  },
+  "versionId": "52f2f7be-9fc6-4388-a4b5-3e7ddf32c515",
+  "meta": {
+    "instanceId": "fb7daf65d419fbfb0171d9b3ab59f48549b6234ec86bddd6c2ce5b7582311b7b"
+  },
+  "nodeGroups": [],
+  "id": "2yXQZcD2ihewcq29",
+  "tags": []
+}

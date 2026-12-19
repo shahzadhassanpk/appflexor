@@ -243,7 +243,7 @@ export default function HistoryDashboardTab({
                                         className="process-dashboard__list-item flex items-center justify-between gap-3 rounded-xl border px-3 py-2">
                                         <div className="process-dashboard__item-copy min-w-0">
                                             <p className="process-dashboard__item-title mb-0 truncate text-sm font-semibold">
-                                                {row.taskName}
+                                                {row.taskName || row.activityId || "Unknown Activity"}
                                             </p>
                                             {row.processKey && (
                                                 <>

@@ -7,16 +7,16 @@
         "url": "https://step2agility.com/jsonrpc",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"id\": 1,\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.lead\",\n      \"search_read\",\n      [\n        [\n          [\"stage_id.name\", \"=\", \"Won\"],\n          [\"probability\", \"=\", 100],\n          [\"company_id\", \"=\", 8]\n        ]\n      ],\n      {\n        \"fields\": [\"id\", \"name\", \"partner_id\", \"email_from\", \"write_date\", \"stage_id\", \"probability\"]\n      }\n    ]\n  }\n}\n",
+        "jsonBody": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"id\": 1,\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.lead\",\n      \"search_read\",\n      [\n        [\n          [\"stage_id.name\", \"=\", \"Won\"],\n          [\"probability\", \"=\", 100]\n        ]\n      ],\n      {\n        \"fields\": [\"id\", \"name\", \"partner_id\", \"email_from\", \"write_date\", \"stage_id\", \"probability\"]\n      }\n    ]\n  }\n}\n",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -192,
-        -48
+        -288,
+        -176
       ],
-      "id": "ac611fd6-5896-43fe-86bf-191f824e3cfa",
+      "id": "ce46af91-0103-49af-b754-ce5360b0269d",
       "name": "Check Won"
     },
     {
@@ -28,10 +28,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        240,
-        -32
+        144,
+        -160
       ],
-      "id": "46e1cc10-d617-4cb0-9e2a-b93ebeef37e6",
+      "id": "04f5fa39-a32d-4341-ba3f-0fceacfd4f65",
       "name": "Merge"
     },
     {
@@ -40,16 +40,16 @@
         "url": "https://step2agility.com/jsonrpc",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.stage\",\n      \"search\",\n      [\n        [\n          [\"name\", \"=ilike\", \"KYC\"]\n        ]\n      ],\n      {\n        \"limit\": 1,\n        \"context\": {\n          \"allowed_company_ids\": [8]\n        }\n      }\n    ]\n  },\n  \"id\": 1\n}\n",
+        "jsonBody": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.stage\",\n      \"search\",\n      [\n        [\n          [\"name\", \"=ilike\", \"KYC Onboarding\"]\n        ]\n      ],\n      {\n        \"limit\": 1,\n        \"context\": {\n          \"allowed_company_ids\": [8]\n        }\n      }\n    ]\n  },\n  \"id\": 1\n}\n",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -192,
-        144
+        -288,
+        16
       ],
-      "id": "0640caba-1115-40ac-81b4-ac2c3eab90ba",
+      "id": "aabd42be-8d89-49d4-8de3-ed3a2f9fdbdc",
       "name": "Get KYC Stage ID"
     },
     {
@@ -59,10 +59,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        32,
-        144
+        -64,
+        16
       ],
-      "id": "0be4ee81-8881-47cd-a57a-7c8bfdc24b9f",
+      "id": "2c2facd7-a5ac-44c2-b5a4-aadff71c01fe",
       "name": "Code in JavaScript"
     },
     {
@@ -72,10 +72,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        32,
-        -48
+        -64,
+        -176
       ],
-      "id": "9d7d91a1-fced-40e4-accc-4b890b3850f7",
+      "id": "221a3258-301a-403a-9e69-b1e091843132",
       "name": "Code in JavaScript1"
     },
     {
@@ -84,17 +84,31 @@
         "url": "https://step2agility.com/jsonrpc",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.lead\",\n      \"write\",\n      [[{{ $json.id }}],\n        {\n          \"stage_id\": {{ $json.stage_id }}\n        }\n      ],\n      {\n        \"context\": {\n          \"allowed_company_ids\": [8]\n        }\n      }\n    ]\n  },\n  \"id\": 2\n}",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.lead\",\n      \"write\",\n      [[{{ $json.id }}],\n        {\n          \"stage_id\": {{ $json.stage_id }}\n        }\n      ]\n    ]\n  },\n  \"id\": 2\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        416,
-        -32
+        432,
+        -48
       ],
-      "id": "9ab4c101-7379-4270-a5d3-c6a5a26795ab",
+      "id": "b0c0841a-9a77-424b-9595-cf9ec827f5cc",
       "name": "Move to KYC"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        624,
+        -272
+      ],
+      "id": "420412e1-6741-4ed9-8b17-75a0e2dfe865",
+      "name": "Merge1"
     },
     {
       "parameters": {
@@ -102,7 +116,7 @@
           "interval": [
             {
               "field": "seconds",
-              "secondsInterval": 5
+              "secondsInterval": 10
             }
           ]
         }
@@ -110,11 +124,91 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.4,
       "position": [
-        -464,
+        -656,
         16
       ],
-      "id": "8fb8ab5a-11a6-4449-9229-3653ff5a9e07",
+      "id": "1d63fbd9-4233-436d-bb01-9a33135ee44a",
       "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bpo.step2agility.com/app/service?service.key=update.formData",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "AUTH_KEY",
+              "value": "={{$env.S2A_AUTH_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify($json)}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        48,
+        -400
+      ],
+      "id": "07c67c5f-8701-4205-960d-4716e5695802",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nlet data = [];\n\nfor (const item of $input.all()) {\n  let request = {\n    \"data\": []\n  }\n  let requestData = {\n        \"formId\": \"kyc_approval\",\n        \"entity\": \"kyc_approval\",\n        \"action\": \"kyc_approval\",\n        \"id\": \"new\",\n        \"formData\": {\n          id: \"new\",\n          lead_id: item.json.id,\n          lead_name: item.json.name,\n          partner_id: item.json.partner_id[0],\n          partner_name: item.json.partner_id[1],\n          stage_id: item.json.stage_id\n        }\n  };\n  request.data.push(requestData);\n  data.push(request);\n}\n\nreturn data;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        -400
+      ],
+      "id": "298ea796-e3c7-42f6-b67f-5207dd6e5076",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bpo.step2agility.com/bpm/service?service.key=start.process",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "AUTH_KEY",
+              "value": "={{$env.S2A_AUTH_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    \"path\": \"/process-definition/key/kyc_onboarding/start\",\n    \"method\": \"POST\",\n    \"data\": {\n      \"businessKey\":$json.business_key,\n      \"variables\": {\n        \"slaLevels\":{\n          \"value\":JSON.stringify({\n             \"High\":{\"slaValue\":24,\"slaUnit\":\"hours\"},\n             \"Medium\": {\"slaValue\":72,\"slaUnit\":\"hours\"},\n             \"Low\":{\"slaValue\":7,\"slaUnit\":\"days\"}\n             }),\n          \"type\": \"Json\"\n        },\n        \"priority\": {\n          \"value\": \"High\",\n          \"type\": \"String\"\n        },\n        \"lead_name\": {\n          \"value\": $json.lead_name,\n          \"type\": \"String\"\n        },\n        \"lead_id\": {\n          \"value\": $json.lead_id,\n          \"type\": \"String\"\n        },\n        \"partner_name\": {\n          \"value\": $json.partner_id,\n          \"type\": \"String\"\n        },\n        \"partner_id\": {\n          \"value\": $json.partner_name,\n          \"type\": \"String\"\n        },\n        \"leadData\": {\n          \"value\": JSON.stringify($json),\n          \"type\": \"Json\"\n        }\n      }\n    }\n  })\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        432,
+        -400
+      ],
+      "id": "e72b3b0c-032d-432b-95e1-683b3b1a20d3",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nlet data = [];\nfor (const item of $input.all()) {\n  let formData = item.json.C_DATA[0].formData;\n  data.push(formData);\n}\n\nreturn data;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        -400
+      ],
+      "id": "75c123d9-0200-4d34-a9e9-34498ad0bf71",
+      "name": "Code in JavaScript3"
     }
   ],
   "pinData": {},
@@ -167,6 +261,22 @@
       "main": [
         [
           {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
             "node": "Move to KYC",
             "type": "main",
             "index": 0
@@ -189,6 +299,50 @@
           }
         ]
       ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -198,18 +352,14 @@
     "timeSavedMode": "fixed",
     "saveDataErrorExecution": "all",
     "saveDataSuccessExecution": "all",
-    "saveManualExecutions": true,
     "callerPolicy": "workflowsFromSameOwner",
-    "executionTimeout": -1,
-    "availableInMCP": false,
-    "redactCallerExecutions": true
+    "availableInMCP": false
   },
-  "versionId": "31d4c3c4-91b8-4a01-8bcb-6be60f100c4b",
+  "versionId": "bf47c0e0-d8bb-4d70-99a7-5e109cf8c6e5",
   "meta": {
-    "templateCredsSetupCompleted": true,
     "instanceId": "fb7daf65d419fbfb0171d9b3ab59f48549b6234ec86bddd6c2ce5b7582311b7b"
   },
   "nodeGroups": [],
-  "id": "hz5QTQazv8bFyWmJ",
+  "id": "D8R11mjkiTjhBzoC",
   "tags": []
 }

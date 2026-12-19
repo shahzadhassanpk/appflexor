@@ -1,0 +1,982 @@
+{
+  "name": "KYC Process Worker",
+  "nodes": [
+    {
+      "parameters": {
+        "topic": "tenantshst00108-kyc.upload.email",
+        "groupId": "tenantshst00108-kyc.upload.email",
+        "options": {
+          "fromBeginning": true,
+          "jsonParseMessage": true
+        }
+      },
+      "type": "n8n-nodes-base.kafkaTrigger",
+      "typeVersion": 2,
+      "position": [
+        -1584,
+        -336
+      ],
+      "id": "20350e17-678b-41da-a0f4-64289b415507",
+      "name": "kyc.upload.email",
+      "credentials": {
+        "kafka": {
+          "id": "rw1tnh69U1I46pT8",
+          "name": "Kafka account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://172.17.0.1:8089/engine-rest/external-task/{{ $json.message.payload.id }}/complete",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message.payload) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -240,
+        80
+      ],
+      "id": "796792d4-fb46-49d7-84ba-754eb1ae908f",
+      "name": "Complete Task",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "topic": "tenantshst00108-kyc.reminder.email",
+        "groupId": "tenantshst00108-kyc.reminder.email",
+        "options": {
+          "fromBeginning": true,
+          "jsonParseMessage": true
+        }
+      },
+      "type": "n8n-nodes-base.kafkaTrigger",
+      "typeVersion": 2,
+      "position": [
+        -1760,
+        448
+      ],
+      "id": "819e3dc5-1aeb-40fa-a2c0-296b36217c0e",
+      "name": "kyc.reminder.email",
+      "credentials": {
+        "kafka": {
+          "id": "rw1tnh69U1I46pT8",
+          "name": "Kafka account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "tenantshst00108-kyc.crm.update",
+        "groupId": "tenantshst00108-kyc.crm.update",
+        "options": {
+          "fromBeginning": true,
+          "jsonParseMessage": true
+        }
+      },
+      "type": "n8n-nodes-base.kafkaTrigger",
+      "typeVersion": 2,
+      "position": [
+        -1840,
+        192
+      ],
+      "id": "376ce28f-ab2d-42b9-a931-bb71b02eff05",
+      "name": "kyc.crm.update",
+      "credentials": {
+        "kafka": {
+          "id": "rw1tnh69U1I46pT8",
+          "name": "Kafka account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "tenantshst00108-kyc.ai.screen",
+        "groupId": "tenantshst00108-kyc.ai.screen",
+        "options": {
+          "fromBeginning": true,
+          "jsonParseMessage": true
+        }
+      },
+      "type": "n8n-nodes-base.kafkaTrigger",
+      "typeVersion": 2,
+      "position": [
+        -1616,
+        -112
+      ],
+      "id": "79f57d47-ba80-4b4d-89ff-eae4737f109c",
+      "name": "kyc.ai.screening",
+      "credentials": {
+        "kafka": {
+          "id": "rw1tnh69U1I46pT8",
+          "name": "Kafka account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.message.payload.variables['aiApproved'] = {\"type\":\"String\", \"value\":\"Yes\"};\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -864,
+        -112
+      ],
+      "id": "6d77de5c-1f88-4367-bc1d-ba9652b644bb",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -736,
+        432
+      ],
+      "id": "9998171b-a625-4b74-811a-f220f891a447",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "resource": "mail",
+        "fromEmail": "support@step2agility.com",
+        "fromName": "Step 2 Agility",
+        "toEmail": "shahzad.hassanpk@gmail.com",
+        "subject": "Reminder KYC Document Upload",
+        "contentValue": "Hi,  It is to remind you to upload your KYC documents.  Kind Regads, KYC Team",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.sendGrid",
+      "typeVersion": 1,
+      "position": [
+        -1248,
+        336
+      ],
+      "id": "94ad6d14-28fa-4e2a-9db1-90858f8673be",
+      "name": "Send reminder email",
+      "credentials": {
+        "sendGridApi": {
+          "id": "IPbXoIdXpxzQQ3w5",
+          "name": "SendGrid account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -608,
+        -352
+      ],
+      "id": "dcf5eb09-d301-4694-b7e1-020b6d7d8486",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "resource": "mail",
+        "fromEmail": "support@step2agility.com",
+        "fromName": "Step 2 Agility",
+        "toEmail": "shahzad.hassanpk@gmail.com",
+        "subject": "Upload KYC Document",
+        "contentValue": "=Hi,  \n\nIt is to request you to upload your KYC documents. \n\nClick on below secure link to upload your documents: \n\nhttps://bpo.step2agility.com/app/process-step?taskId={{$json.task_id}}\n\nKind Regads, \nKYC Team",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.sendGrid",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        -464
+      ],
+      "id": "d479651e-8704-43d5-9469-6d9ddee80aac",
+      "name": "Send upload email",
+      "credentials": {
+        "sendGridApi": {
+          "id": "IPbXoIdXpxzQQ3w5",
+          "name": "SendGrid account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select id, c_process_instance_id as instance_id, c_task_id as task_id from app_fd_task_history\nwhere c_process_instance_id=$1\nand c_task_key='Activity_0r04g6s'",
+        "options": {
+          "queryReplacement": "={{$json.processInstanceId}}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        -1056,
+        -464
+      ],
+      "id": "d9929807-7c9f-4839-8e75-35f78877e2ce",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "qSsaXcgpb2IuMibX",
+          "name": "Tenant db"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nlet data = [];\nfor (const item of $input.all()) {\n  let datasource = item.json.message.payload.tenantId;\n  let processInstanceId = item.json.message.payload.processInstanceId;\n  data.push({datasource, processInstanceId})\n}\n\nreturn data;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1280,
+        -464
+      ],
+      "id": "0429b160-876f-479c-b323-7c3ee5183668",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://step2agility.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.stage\",\n      \"search\",\n      [\n        [\n          [\"name\", \"=ilike\", \"KYC Completed\"]\n        ]\n      ],\n      {\n        \"limit\": 1,\n        \"context\": {\n          \"allowed_company_ids\": [8]\n        }\n      }\n    ]\n  },\n  \"id\": 1\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -1472,
+        32
+      ],
+      "id": "95ca45e8-7d68-4e95-a64c-68ac19273177",
+      "name": "Get KYC Stage ID"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nlet data = [];\nfor (const item of $input.all()) {\n  let stage_id = item.json.result[0];\n  data.push({stage_id})\n}\n\nreturn data;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1200,
+        32
+      ],
+      "id": "4cdf7f12-0b87-42f3-9eed-6deafc195ad3",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -992,
+        48
+      ],
+      "id": "f082cdc0-ddcd-41f6-a10b-3b25687f7149",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://step2agility.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.lead\",\n      \"write\",\n      [[{{ $json.message.payload.variables.lead_id.value }}],\n        {\n          \"stage_id\": {{ $json.stage_id }}\n        }\n      ]\n    ]\n  },\n  \"id\": 2\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -720,
+        16
+      ],
+      "id": "605194e7-f78f-437b-bda2-e2054c502561",
+      "name": "KYC Completed"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfunction getAttachment(payload, field){\n  return {\n    business_key: payload.businessKey,\n    doc_field: field,\n    file_name: payload.variables[field].value.replace(/;+$/, '').trim(),\n    lead_id: payload.variables[\"lead_id\"].value\n  }\n}\nfor (const item of $input.all()) {\n  let attachments = [];\n  let payload = item.json.message.payload;\n  attachments.push(getAttachment(payload,'cert_incorporation'));\n  attachments.push(getAttachment(payload,'tax_registeration'));\n  attachments.push(getAttachment(payload,'director_identity'));\n  item.json.attachments = attachments;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1488,
+        192
+      ],
+      "id": "d0491023-c792-457c-bad6-4a9bce0a3888",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "2yXQZcD2ihewcq29",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/2yXQZcD2ihewcq29",
+          "cachedResultName": "Odoo Integration — AppFlexor to Odoo File Transfer"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "attachments"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        -1200,
+        192
+      ],
+      "id": "c52160d7-cc29-4f3b-87b4-9788d08ab79b",
+      "name": "Call 'AppFlexor to Odoo File Transfer'"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -512,
+        80
+      ],
+      "id": "64167b8e-aae3-4ba3-8fde-8bdca8dab000",
+      "name": "Merge3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://step2agility.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"erp_s2a\",\n      2,\n      \"fdd95d7906277a4b834b2ead86d8d4662315328c\",\n      \"crm.lead\",\n      \"message_post\",\n      [\n          {{ $json.message.payload.variables.lead_id.value }}\n        ],\n        {\n          \"body\": \"KYC Documents Verified & Attached via AppFlexor Compliance Review.\",\n          \"message_type\": \"comment\",\n          \"subtype_xmlid\": \"mail.mt_note\",\n          \"attachment_ids\": {{JSON.stringify($json.attachment_ids)}}          \n        }\n    ]\n  },\n  \"id\": 2\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -704,
+        176
+      ],
+      "id": "9ef4a919-0ed8-4e56-b214-4a7222769867",
+      "name": "KYC Post Message"
+    }
+  ],
+  "pinData": {
+    "kyc.upload.email": [
+      {
+        "json": {
+          "message": {
+            "kafkaTopic": "tenantshst00108-kyc.upload.email",
+            "payload": {
+              "activityId": "Activity_1uctgg5",
+              "activityInstanceId": "Activity_1uctgg5:13f60851-fae2-11f1-821f-2e7fe5256cdc",
+              "errorMessage": null,
+              "errorDetails": null,
+              "executionId": "13f5e140-fae2-11f1-821f-2e7fe5256cdc",
+              "id": "13f67d85-fae2-11f1-821f-2e7fe5256cdc",
+              "lockExpirationTime": "2026-12-18T13:53:58.869+0000",
+              "createTime": "2026-12-18T12:53:52.967+0000",
+              "processDefinitionId": "onboarding_kyc:4:4df5a7fe-fa18-11f1-9ab3-66c568035698",
+              "processDefinitionKey": "onboarding_kyc",
+              "processDefinitionVersionTag": null,
+              "processInstanceId": "49358ee1-fab4-11f1-821f-2e7fe5256cdc",
+              "retries": null,
+              "suspended": false,
+              "workerId": "appflexor-connector",
+              "topicName": "appflexor.connector",
+              "tenantId": "tenantshst00108",
+              "variables": {
+                "appflexor.worker.meta": {
+                  "type": "String",
+                  "value": "{\"title\":\"AppFlexor Connector (kyc.upload.email)\",\"connector.topic\":\"kyc.upload.email\"}",
+                  "valueInfo": {}
+                },
+                "tax_registeration": {
+                  "type": "String",
+                  "value": "Odoo KYC Trigger.json;",
+                  "valueInfo": {}
+                },
+                "complianceApproved": {
+                  "type": "String",
+                  "value": "REJECTED",
+                  "valueInfo": {}
+                },
+                "auditPrevVars": {
+                  "type": "String",
+                  "value": "{}",
+                  "valueInfo": {}
+                },
+                "cert_incorporation": {
+                  "type": "String",
+                  "value": "Odoo KYC Trigger.json;",
+                  "valueInfo": {}
+                },
+                "company": {
+                  "type": "String",
+                  "value": "Apex Logistics Ltd - Annual Audit & Bookkeeping",
+                  "valueInfo": {}
+                },
+                "aiApproved": {
+                  "type": "String",
+                  "value": "Yes",
+                  "valueInfo": {}
+                },
+                "director_identity": {
+                  "type": "String",
+                  "value": "Odoo KYC Trigger.json;",
+                  "valueInfo": {}
+                },
+                "leadData": {
+                  "type": "Json",
+                  "value": "{\"id\":38,\"name\":\"Apex Logistics Ltd - Annual Audit & Bookkeeping\",\"partner_id\":[1874,\"Demo Logistics Ltd\"],\"email_from\":false,\"write_date\":\"2026-12-18 07:25:55\",\"stage_id\":8,\"probability\":100}",
+                  "valueInfo": {}
+                },
+                "client_declaration": {
+                  "type": "String",
+                  "value": "true",
+                  "valueInfo": {}
+                }
+              },
+              "priority": 0,
+              "businessKey": "ODOO-LEAD-38",
+              "extensionProperties": {}
+            },
+            "isValid": true
+          },
+          "topic": "tenantshst00108-kyc.upload.email"
+        }
+      }
+    ],
+    "kyc.ai.screening": [
+      {
+        "json": {
+          "message": {
+            "kafkaTopic": "tenantshst00108-kyc.ai.screen",
+            "payload": {
+              "activityId": "Activity_0n6ifkr",
+              "activityInstanceId": "Activity_0n6ifkr:8f278660-fa17-11f1-9ab3-66c568035698",
+              "errorMessage": null,
+              "errorDetails": null,
+              "executionId": "8f275f4f-fa17-11f1-9ab3-66c568035698",
+              "id": "8f2822a4-fa17-11f1-9ab3-66c568035698",
+              "lockExpirationTime": "2026-12-17T13:44:18.863+0000",
+              "createTime": "2026-12-17T12:44:11.816+0000",
+              "processDefinitionId": "onboarding_kyc:3:60833855-fa17-11f1-9ab3-66c568035698",
+              "processDefinitionKey": "onboarding_kyc",
+              "processDefinitionVersionTag": null,
+              "processInstanceId": "7a967b89-fa17-11f1-9ab3-66c568035698",
+              "retries": null,
+              "suspended": false,
+              "workerId": "appflexor-connector",
+              "topicName": "appflexor.connector",
+              "tenantId": "tenantshst00108",
+              "variables": {
+                "appflexor.worker.meta": {
+                  "type": "String",
+                  "value": "{\"title\":\"AppFlexor Connector (kyc.ai.screen)\",\"connector.topic\":\"kyc.ai.screen\"}",
+                  "valueInfo": {}
+                },
+                "tax_registeration": {
+                  "type": "String",
+                  "value": "odoo-kyc.bpmn;",
+                  "valueInfo": {}
+                },
+                "slaLevels": {
+                  "type": "Json",
+                  "value": "{\"High\":{\"slaValue\":24,\"slaUnit\":\"hours\"},\"Medium\":{\"slaValue\":72,\"slaUnit\":\"hours\"},\"Low\":{\"slaValue\":7,\"slaUnit\":\"days\"}}",
+                  "valueInfo": {}
+                },
+                "cert_incorporation": {
+                  "type": "String",
+                  "value": "odoo-kyc.bpmn;",
+                  "valueInfo": {}
+                },
+                "auditPrevVars": {
+                  "type": "String",
+                  "value": "{}",
+                  "valueInfo": {}
+                },
+                "company": {
+                  "type": "String",
+                  "value": "Step 2 Agility",
+                  "valueInfo": {}
+                },
+                "director_identity": {
+                  "type": "String",
+                  "value": "odoo-kyc.bpmn;",
+                  "valueInfo": {}
+                },
+                "priority": {
+                  "type": "String",
+                  "value": "Low",
+                  "valueInfo": {}
+                },
+                "client_declaration": {
+                  "type": "String",
+                  "value": "true",
+                  "valueInfo": {}
+                },
+                "requestor": {
+                  "type": "String",
+                  "value": "admin",
+                  "valueInfo": {}
+                }
+              },
+              "priority": 0,
+              "businessKey": "628ab6be-8982-49f9-83fa-5b08add7ec7f",
+              "extensionProperties": {}
+            },
+            "isValid": true
+          },
+          "topic": "tenantshst00108-kyc.ai.screen"
+        }
+      }
+    ],
+    "kyc.reminder.email": [
+      {
+        "json": {
+          "message": {
+            "kafkaTopic": "tenantshst00108-kyc.reminder.email",
+            "payload": {
+              "activityId": "Activity_13g6de8",
+              "activityInstanceId": "Activity_13g6de8:5b02f207-faaa-11f1-9ab3-66c568035698",
+              "errorMessage": null,
+              "errorDetails": null,
+              "executionId": "5b02f206-faaa-11f1-9ab3-66c568035698",
+              "id": "5b038e4b-faaa-11f1-9ab3-66c568035698",
+              "lockExpirationTime": "2026-12-18T07:15:08.890+0000",
+              "createTime": "2026-12-18T06:15:00.354+0000",
+              "processDefinitionId": "onboarding_kyc:4:4df5a7fe-fa18-11f1-9ab3-66c568035698",
+              "processDefinitionKey": "onboarding_kyc",
+              "processDefinitionVersionTag": null,
+              "processInstanceId": "0af04a9d-faaa-11f1-9ab3-66c568035698",
+              "retries": null,
+              "suspended": false,
+              "workerId": "appflexor-connector",
+              "topicName": "appflexor.connector",
+              "tenantId": "tenantshst00108",
+              "variables": {
+                "appflexor.worker.meta": {
+                  "type": "String",
+                  "value": "{\"title\":\"AppFlexor Connector (kyc.reminder.email)\",\"connector.topic\":\"kyc.reminder.email\"}",
+                  "valueInfo": {}
+                },
+                "auditPrevVars": {
+                  "type": "String",
+                  "value": "{}",
+                  "valueInfo": {}
+                },
+                "company": {
+                  "type": "String",
+                  "value": "Apex Logistics Ltd - Annual Audit & Bookkeeping",
+                  "valueInfo": {}
+                },
+                "leadData": {
+                  "type": "Json",
+                  "value": "{\"id\":38,\"name\":\"Apex Logistics Ltd - Annual Audit & Bookkeeping\",\"partner_id\":[1874,\"Demo Logistics Ltd\"],\"email_from\":false,\"write_date\":\"2026-12-18 06:11:22\",\"stage_id\":8,\"probability\":100}",
+                  "valueInfo": {}
+                }
+              },
+              "priority": 0,
+              "businessKey": "ODOO-LEAD-38",
+              "extensionProperties": {}
+            },
+            "isValid": true
+          },
+          "topic": "tenantshst00108-kyc.reminder.email"
+        }
+      }
+    ],
+    "kyc.crm.update": [
+      {
+        "json": {
+          "message": {
+            "kafkaTopic": "tenantshst00108-kyc.crm.update",
+            "payload": {
+              "activityId": "Activity_1oku31x",
+              "activityInstanceId": "Activity_1oku31x:0d31d791-fb7d-11f1-821f-2e7fe5256cdc",
+              "errorMessage": null,
+              "errorDetails": null,
+              "executionId": "0d31d790-fb7d-11f1-821f-2e7fe5256cdc",
+              "id": "0d3273d5-fb7d-11f1-821f-2e7fe5256cdc",
+              "lockExpirationTime": "2026-12-19T08:23:18.869+0000",
+              "createTime": "2026-12-19T07:23:13.609+0000",
+              "processDefinitionId": "kyc_onboarding:1:a4580f06-faf2-11f1-821f-2e7fe5256cdc",
+              "processDefinitionKey": "kyc_onboarding",
+              "processDefinitionVersionTag": null,
+              "processInstanceId": "0d020ac8-fb7c-11f1-821f-2e7fe5256cdc",
+              "retries": null,
+              "suspended": false,
+              "workerId": "appflexor-connector",
+              "topicName": "appflexor.connector",
+              "tenantId": "tenantshst00108",
+              "variables": {
+                "appflexor.worker.meta": {
+                  "type": "String",
+                  "value": "{\"title\":\"AppFlexor Connector (kyc.crm.update)\",\"connector.topic\":\"kyc.crm.update\"}",
+                  "valueInfo": {}
+                },
+                "partner_name": {
+                  "type": "String",
+                  "value": "1874",
+                  "valueInfo": {}
+                },
+                "slaLevels": {
+                  "type": "Json",
+                  "value": "{\"High\":{\"slaValue\":24,\"slaUnit\":\"hours\"},\"Medium\":{\"slaValue\":72,\"slaUnit\":\"hours\"},\"Low\":{\"slaValue\":7,\"slaUnit\":\"days\"}}",
+                  "valueInfo": {}
+                },
+                "complianceApproved": {
+                  "type": "String",
+                  "value": "APPROVED",
+                  "valueInfo": {}
+                },
+                "auditPrevVars": {
+                  "type": "String",
+                  "value": "{}",
+                  "valueInfo": {}
+                },
+                "cert_incorporation": {
+                  "type": "String",
+                  "value": "Incorporation Certificate.pdf;",
+                  "valueInfo": {}
+                },
+                "lead_name": {
+                  "type": "String",
+                  "value": "Apex Logistics Ltd - Annual Audit & Bookkeeping",
+                  "valueInfo": {}
+                },
+                "director_identity": {
+                  "type": "String",
+                  "value": "Director ID.pdf;",
+                  "valueInfo": {}
+                },
+                "priority": {
+                  "type": "String",
+                  "value": "High",
+                  "valueInfo": {}
+                },
+                "client_declaration": {
+                  "type": "String",
+                  "value": "true",
+                  "valueInfo": {}
+                },
+                "partner_id": {
+                  "type": "String",
+                  "value": "Demo Logistics Ltd",
+                  "valueInfo": {}
+                },
+                "reviewNotes": {
+                  "type": "String",
+                  "value": "Documents verified",
+                  "valueInfo": {}
+                },
+                "tax_registeration": {
+                  "type": "String",
+                  "value": "Tax Certificate.pdf;",
+                  "valueInfo": {}
+                },
+                "aiApproved": {
+                  "type": "String",
+                  "value": "Yes",
+                  "valueInfo": {}
+                },
+                "leadData": {
+                  "type": "Json",
+                  "value": "{\"partner_id\":1874,\"datemodified\":\"now()\",\"createdby\":null,\"partner_name\":\"Demo Logistics Ltd\",\"stage_id\":8,\"lead_name\":\"Apex Logistics Ltd - Annual Audit & Bookkeeping\",\"modifiedby\":null,\"id\":\"7c213cc4-b652-436d-a7cc-4a845ddce905\",\"datecreated\":\"now()\",\"business_key\":\"7c213cc4-b652-436d-a7cc-4a845ddce905\",\"lead_id\":38}",
+                  "valueInfo": {}
+                },
+                "lead_id": {
+                  "type": "String",
+                  "value": "38",
+                  "valueInfo": {}
+                }
+              },
+              "priority": 0,
+              "businessKey": "7c213cc4-b652-436d-a7cc-4a845ddce905",
+              "extensionProperties": {}
+            },
+            "isValid": true
+          },
+          "topic": "tenantshst00108-kyc.crm.update"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "kyc.upload.email": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "kyc.reminder.email": {
+      "main": [
+        [
+          {
+            "node": "Send reminder email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "kyc.crm.update": {
+      "main": [
+        [
+          {
+            "node": "Get KYC Stage ID",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kyc.ai.screening": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complete Task": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Complete Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Complete Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send reminder email": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Complete Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send upload email": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Send upload email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get KYC Stage ID": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "KYC Completed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "KYC Post Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KYC Completed": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Call 'AppFlexor to Odoo File Transfer'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'AppFlexor to Odoo File Transfer'": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Complete Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KYC Post Message": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "eb7a0e25-7d85-439c-89ee-a4069706499e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fb7daf65d419fbfb0171d9b3ab59f48549b6234ec86bddd6c2ce5b7582311b7b"
+  },
+  "nodeGroups": [],
+  "id": "zReEe1RQkmKBbXTm",
+  "tags": []
+}
