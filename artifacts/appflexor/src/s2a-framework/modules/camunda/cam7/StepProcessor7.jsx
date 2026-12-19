@@ -63,6 +63,7 @@ function StepProcessor({
     const [modalTitle, setModalTitle] = useState("");
     const [selectedOption, setSelectedOption] = useState({});
     const [isFormKeyValid, setIsFormKeyValid] = useState(false);
+    const [formLoading, setFormLoading] = useState(false);
 
     const userActionsInitialState = {
         followUp: false,
@@ -98,11 +99,17 @@ function StepProcessor({
 
     useEffect(() => {
         const getData = async () => {
-            const obj = await getTaskData(task);
-            if ((obj.status = "SUCCESS" && obj.data === null)) {
-                setIsFormKeyValid(false);
-            } else if ((obj.status = "SUCCESS" && obj.data !== "")) {
-                await checkIfFormKeyisValid(obj.data);
+            setFormLoading(true);
+            setIsFormKeyValid(false);
+            try {
+                const obj = await getTaskData(task);
+                if (obj.status === "SUCCESS" && obj.data) {
+                    await checkIfFormKeyisValid(obj.data);
+                }
+            } catch (error) {
+                console.error(error);
+            } finally {
+                setFormLoading(false);
             }
         };
         if (task.id !== "") {
@@ -112,6 +119,8 @@ function StepProcessor({
             setTaskDue("");
             setTaskDue("");
             getData();
+        } else {
+            setFormLoading(false);
         }
 
         // calls optimization
@@ -132,9 +141,8 @@ function StepProcessor({
 
     useEffect(() => {
         if (!isEmpty(processTask)) {
-            debugger;
             if (processTask.formKey) {
-                getRecordId(processTask?.business_key || processTask?.processInstanceId, processTask.formKey);
+                getRecordId(task?.business_key || task?.businessKey || processTask?.processInstanceId, processTask.formKey);
             }
         }
     }, [processTask]);
@@ -168,10 +176,14 @@ function StepProcessor({
                                 setIsFormKeyValid(false);
                             }
                         } else {
+                            setIsFormKeyValid(false);
                             console.log(
                                 `Either list.all.forms does not exists or SQL query returns no result.`,
                             );
                         }
+                    } else {
+                        setIsFormKeyValid(false);
+                        resolve("FAILED");
                     }
                 })
                 .catch(error => {
@@ -227,7 +239,6 @@ function StepProcessor({
             componentsData,
         );
         if (actionType === actions.complete) {
-            debugger;
             if (recordId === "new") {
                 const { status, id } = await updateBusinessKey(
                     state,
@@ -730,7 +741,6 @@ function StepProcessor({
     // api calls  app-service
 
     async function updateBusinessKey(formData, formDetails, businessKey) {
-        debugger;
         let fieldsData = { ...formData, business_key: businessKey };
 
         let request = {};
@@ -1474,7 +1484,9 @@ function StepProcessor({
                         </div>
                     )}
 
-                    {isFormKeyValid ? (
+                    {formLoading ? (
+                        <div className="py-3">Loading form...</div>
+                    ) : isFormKeyValid ? (
                         <div>
                             {isFormKeyValid} {renderFormViewer()}
                         </div>

@@ -1,39 +1,41 @@
 import React, { useState, useEffect } from "react";
-import Draggable from "react-draggable";
 import { Resizable } from "re-resizable";
 import Papa from "papaparse";
 import DataTable from "react-data-table-component";
 
 export default function FilePreview({ previewFile, setPreviewFile }) {
+    const initialSize = {
+        width: Math.min(Math.max(window.innerWidth * 0.32, 360), 600),
+        height: Math.min(Math.max(window.innerHeight * 0.8, 420), 800),
+    };
+    const dragStateRef = React.useRef(null);
     const [zoom, setZoom] = useState(1);
     const [isMaximized, setIsMaximized] = useState(false);
-    const [size, setSize] = useState({
-        width: window.innerWidth * 0.25,
-        height: window.innerHeight * 0.8,
-    });
-
-    const [position, setPosition] = useState({
-        x: window.innerWidth * 0.7,
-        y: window.innerHeight * 0.5,
-    });
+    const [size, setSize] = useState(initialSize);
+    const [position, setPosition] = useState(() => ({
+        x: Math.max(16, window.innerWidth - initialSize.width - 24),
+        y: Math.max(16, window.innerHeight - initialSize.height - 24),
+    }));
 
     const [csvData, setCsvData] = useState([]);
     const [filteredData, setFilteredData] = useState([]);
     const [columns, setColumns] = useState([]);
     const [searchText, setSearchText] = useState("");
     const [defaultSortField, setDefaultSortField] = useState(null);
+    const [prevState, setPrevState] = useState({ size: {}, position: {} });
 
-    if (!previewFile) return null;
-
-    const ext = previewFile.name.split(".").pop().toLowerCase();
+    const ext = String(previewFile?.name || "")
+        .split("?")[0]
+        .split(".")
+        .pop()
+        .toLowerCase();
     const isImage = ["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext);
     const isPdf = ext === "pdf";
     const isCsv = ext === "csv";
 
-    const [prevState, setPrevState] = useState({ size: {}, position: {} });
-
     // 🧭 Toggle Maximize/Restore
     const toggleMaximize = () => {
+        try {
         if (!isMaximized) {
             // Save current size and position before maximizing
             setPrevState({ size, position });
@@ -49,24 +51,23 @@ export default function FilePreview({ previewFile, setPreviewFile }) {
             );
 
             // Ensure always visible — at least 60px from top
-            const safeMarginTop = 200;
+            const centerX = Math.max(16, (window.innerWidth - maxWidth) / 2);
+            const centerY = Math.max(16, (window.innerHeight - maxHeight) / 2);
 
-            // Center horizontally and vertically within visible area
-            const centerX = (window.innerWidth - maxWidth) / 2;
-            const centerY = Math.max(
-                (window.innerHeight - maxHeight) / 2,
-                safeMarginTop,
-            );
-
-            // Apply new size and position
             setSize({ width: maxWidth, height: maxHeight });
             setPosition({ x: centerX, y: centerY });
             setIsMaximized(true);
         } else {
-            // Restore previous size and position
-            setSize(prevState.size);
-            setPosition(prevState.position);
+            if (prevState.size.width && prevState.size.height) {
+                setSize(prevState.size);
+            }
+            if (typeof prevState.position.x === "number" && typeof prevState.position.y === "number") {
+                setPosition(prevState.position);
+            }
             setIsMaximized(false);
+        }
+        } catch (err) {
+            console.error("Error toggling maximize:", err);
         }
     };
 
@@ -237,13 +238,55 @@ export default function FilePreview({ previewFile, setPreviewFile }) {
         }
     }, [searchText, csvData]);
 
+    useEffect(() => {
+        const handlePointerMove = event => {
+            const dragState = dragStateRef.current;
+            if (!dragState) return;
+
+            const nextX = dragState.originX + event.clientX - dragState.startX;
+            const nextY = dragState.originY + event.clientY - dragState.startY;
+            setPosition({
+                x: Math.min(Math.max(0, nextX), Math.max(0, window.innerWidth - size.width)),
+                y: Math.min(Math.max(0, nextY), Math.max(0, window.innerHeight - size.height)),
+            });
+        };
+        const stopDragging = () => {
+            dragStateRef.current = null;
+        };
+
+        window.addEventListener("pointermove", handlePointerMove);
+        window.addEventListener("pointerup", stopDragging);
+        window.addEventListener("pointercancel", stopDragging);
+        return () => {
+            window.removeEventListener("pointermove", handlePointerMove);
+            window.removeEventListener("pointerup", stopDragging);
+            window.removeEventListener("pointercancel", stopDragging);
+        };
+    }, [size.width, size.height]);
+
+    const startDragging = event => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        dragStateRef.current = {
+            startX: event.clientX,
+            startY: event.clientY,
+            originX: position.x,
+            originY: position.y,
+        };
+    };
+
+    if (!previewFile) return null;
+
     return (
-        <Draggable
-            handle=".drag-handle"
-            // disabled={isMaximized}
-            bounds="window"
-            position={position}
-            onStop={(_, data) => setPosition({ x: data.x, y: data.y })}>
+            <div
+                style={{
+                    position: "fixed",
+                    top: position.y,
+                    left: position.x,
+                    width: size.width,
+                    height: size.height,
+                    zIndex: 1050,
+                }}>
             <Resizable
                 size={size}
                 onResizeStop={(e, direction, ref, d) => {
@@ -252,10 +295,10 @@ export default function FilePreview({ previewFile, setPreviewFile }) {
                         width: size.width + d.width,
                         height: size.height + d.height,
                     };
-                    const newPos = { ...position };
-                    if (direction.includes("left")) newPos.x -= d.width;
+                    if (direction.includes("left")) {
+                        setPosition(current => ({ ...current, x: current.x - d.width }));
+                    }
                     setSize(newSize);
-                    setPosition(newPos);
                 }}
                 enable={{
                     top: false,
@@ -270,9 +313,9 @@ export default function FilePreview({ previewFile, setPreviewFile }) {
                 maxWidth="90vw"
                 maxHeight="95vh"
                 style={{
-                    position: "fixed",
-                    bottom: 275,
-                    left: 48,
+                    position: "relative",
+                    width: "100%",
+                    height: "100%",
                     background: "#fff",
                     border: "1px solid #ccc",
                     borderRadius: "8px",
@@ -294,6 +337,7 @@ export default function FilePreview({ previewFile, setPreviewFile }) {
                 {/* Header */}
                 <div
                     className="drag-handle"
+                    onPointerDown={startDragging}
                     style={{
                         padding: "10px 14px",
                         borderBottom: "1px solid #ddd",
@@ -308,8 +352,11 @@ export default function FilePreview({ previewFile, setPreviewFile }) {
                     <span style={{ fontWeight: "bold", color: "#333" }}>
                         {previewFile.name}
                     </span>
-                    <div className="d-flex">
+                    <div
+                        className="d-flex"
+                        onPointerDown={event => event.stopPropagation()}>
                         <button
+                            type="button"
                             onClick={toggleMaximize}
                             style={{
                                 border: "none",
@@ -321,6 +368,7 @@ export default function FilePreview({ previewFile, setPreviewFile }) {
                             {isMaximized ? "🗗" : "🗖"}
                         </button>
                         <button
+                            type="button"
                             onClick={() => setPreviewFile(null)}
                             style={{
                                 border: "none",
@@ -410,6 +458,6 @@ export default function FilePreview({ previewFile, setPreviewFile }) {
                     </div>
                 )}
             </Resizable>
-        </Draggable>
+            </div>
     );
 }

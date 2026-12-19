@@ -597,10 +597,13 @@ function FileUploader(props) {
 }
 
 function FileBadge({ file, removeFile, setPreviewFile, mode }) {
-    const ext = file.name.split(".").pop().toLowerCase();
+    const fileName = String(file?.name || "");
+    const ext = fileName.split("?")[0].split(".").pop().toLowerCase();
     const isImage = ["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext);
     const isPdf = ext === "pdf";
     const isCsv = ext === "csv";
+    const fileStatus = String(file?.status || status.uploaded).toUpperCase();
+    const canPreview = Boolean(file?.id) && fileStatus !== status.deleted;
     return (
         <div className="d-flex bg-light rounded-1 border text-dark me-1 py-1 px-2 position-relative">
             <div
@@ -609,7 +612,7 @@ function FileBadge({ file, removeFile, setPreviewFile, mode }) {
                 {file.name}
             </div>
             <div className="ms-2 mt-0 d-flex align-items-center">
-                {(isPdf || isImage || isCsv) && file.status === "UPLOADED" && (
+                {(isPdf || isImage || isCsv) && canPreview && (
                     <i
                         className="bi bi-eye text-dark text-sm pointer opacity-75  me-2"
                         style={{
