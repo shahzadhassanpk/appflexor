@@ -2,11 +2,43 @@ import { useContext, useEffect, useState } from "react";
 import FormContext from "../Context/FormContext";
 import { modeType } from "./Designer";
 import RenderPreview from "./RenderPreview";
+import RenderFormFields from "../Forms/FormViewer/RenderFormFields";
 
 const PREVIEW_DATA_KEYS = {};
 
 function FormPreviewModal() {
     const formContext = useContext(FormContext);
+    const formTitle = formContext.selectedForm?.name?.trim();
+    const isMultiPage =
+        formContext.enableMultiPage ||
+        formContext.selectedForm?.enable_multipage === "YES";
+    const previewPages = (formContext.multipageDesign || []).map(page =>
+        page.id === formContext.selectedFormPage?.id
+            ? {
+                  ...page,
+                  title: formContext.selectedFormPage?.title || page.title,
+                  icon: formContext.selectedFormPage?.icon || page.icon,
+                  design: {
+                      ...page.design,
+                      layout: formContext.layout,
+                      components: formContext.components,
+                      images: formContext.images,
+                      htmlCollection: formContext.htmlCollection,
+                  },
+              }
+            : page,
+    );
+    if (isMultiPage && previewPages.length === 0) {
+        previewPages.push({
+            ...formContext.selectedFormPage,
+            design: {
+                layout: formContext.layout,
+                components: formContext.components,
+                images: formContext.images,
+                htmlCollection: formContext.htmlCollection,
+            },
+        });
+    }
     const [toggleModalWindow, setToggleModalWindow] = useState("restore");
     const [previewFormData, setPreviewFormData] = useState({ id: "new" });
 
@@ -49,7 +81,7 @@ function FormPreviewModal() {
                             <label
                                 htmlFor=""
                                 className="my-2 h5 form-label">
-                                Design Preview
+                                Design Preview - {formTitle || ""}
                             </label>
                             {/* <div className="align-self-center pe-2">
                                 <div className="align-self-center btn-group btn-group-sm">
@@ -109,16 +141,38 @@ function FormPreviewModal() {
                     </div>
                     <div className="modal-body">
                         {formContext.renderPreview ? (
-                            <RenderPreview
-                                layout={formContext.layout}
-                                components={formContext.components}
-                                images={formContext.images}
-                                htmlCollection={formContext.htmlCollection}
-                                mode={modeType.preview}
-                                modeType={modeType}
-                                formData={previewFormData}
-                                dataKeys={PREVIEW_DATA_KEYS}
-                                handleInputFields={handlePreviewInput}></RenderPreview>
+                            isMultiPage ? (
+                                <div className="s2a-form">
+                                    <RenderFormFields
+                                        multipageDesign={previewPages}
+                                        mode={modeType.preview}
+                                        formData={previewFormData}
+                                        dataKeys={PREVIEW_DATA_KEYS}
+                                        handleInputFields={handlePreviewInput}
+                                        formDetails={{
+                                            formKey: formContext.selectedForm?.form_key,
+                                            name: formTitle,
+                                            table: formContext.selectedForm?.table,
+                                            datasource: formContext.selectedForm?.datasource,
+                                            useprefix: formContext.selectedForm?.useprefix,
+                                            enableMultipage: isMultiPage ? "YES" : "NO",
+                                            tabsPosition: formContext.selectedForm?.tabs_position,
+                                        }}
+                                    />
+                                </div>
+                            ) : (
+                                <RenderPreview
+                                    layout={formContext.layout}
+                                    components={formContext.components}
+                                    images={formContext.images}
+                                    htmlCollection={formContext.htmlCollection}
+                                    mode={modeType.preview}
+                                    modeType={modeType}
+                                    formData={previewFormData}
+                                    dataKeys={PREVIEW_DATA_KEYS}
+                                    handleInputFields={handlePreviewInput}
+                                />
+                            )
                         ) : null}
                     </div>
                     {/* <div className="modal-footer">

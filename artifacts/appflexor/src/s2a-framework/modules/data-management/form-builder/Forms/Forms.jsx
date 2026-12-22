@@ -1073,6 +1073,7 @@ function Forms(props) {
                     htmlCollection,
                     selectedForm,
                     multipageDesign,
+                    enableMultiPage,
                     renderPreview,
                     setLayout,
                     setComponents,
