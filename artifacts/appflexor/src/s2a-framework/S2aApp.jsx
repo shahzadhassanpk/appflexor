@@ -305,7 +305,7 @@ function S2aApp() {
                 if (mainEle) mainEle.classList.add("add-margin");
                 if (footerEle) footerEle.classList.remove("remove-margin");
                 if (footerEle) footerEle.classList.remove("add-margin-60");
-                if (footerEle) footerEle.classList.add("add-margin");
+                // if (footerEle) footerEle.classList.add("add-margin");
             }
 
             function addMargin60() {
@@ -1112,7 +1112,7 @@ function S2aApp() {
                                     </div>
                                     {isAuthorized && (
                                         <footer
-                                            id="footer"
+                                            id="s2a-footer"
                                             className="s2a-footer">
                                             <Footer />
                                         </footer>

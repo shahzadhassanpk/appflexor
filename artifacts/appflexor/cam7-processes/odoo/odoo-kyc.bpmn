@@ -117,16 +117,16 @@
       <bpmn:incoming>Flow_1mk53ze</bpmn:incoming>
       <bpmn:outgoing>Flow_1asop2t</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:boundaryEvent id="Event_08hm9wf" cancelActivity="false" attachedToRef="Activity_0r04g6s">
+    <bpmn:boundaryEvent id="Event_08hm9wf" name="PT24H" cancelActivity="false" attachedToRef="Activity_0r04g6s">
       <bpmn:outgoing>Flow_0mbztzq</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerEventDefinition_1l2t5tl">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2M</bpmn:timeDuration>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT24H</bpmn:timeDuration>
       </bpmn:timerEventDefinition>
     </bpmn:boundaryEvent>
-    <bpmn:boundaryEvent id="Event_1l6erb9" cancelActivity="false" attachedToRef="Activity_0r04g6s">
+    <bpmn:boundaryEvent id="Event_1l6erb9" name="PT0S" cancelActivity="false" attachedToRef="Activity_0r04g6s">
       <bpmn:outgoing>Flow_1469zje</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerEventDefinition_0oafbr8">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT0S</bpmn:timeDuration>
       </bpmn:timerEventDefinition>
     </bpmn:boundaryEvent>
   </bpmn:process>
@@ -186,9 +186,15 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_085bses_di" bpmnElement="Event_08hm9wf">
         <dc:Bounds x="602" y="227" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="632" y="270" width="35" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0cw73ab_di" bpmnElement="Event_1l6erb9">
         <dc:Bounds x="552" y="227" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="536" y="270" width="28" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1cm3r1h_di" bpmnElement="Flow_1cm3r1h">
         <di:waypoint x="266" y="205" />

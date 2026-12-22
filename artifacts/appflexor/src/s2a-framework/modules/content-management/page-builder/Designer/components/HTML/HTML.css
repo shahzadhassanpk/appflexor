@@ -1,0 +1,9 @@
+.html-content ul {
+    list-style: disc outside !important;
+    padding-left: 2rem;
+}
+
+.html-content ol {
+    list-style: decimal outside !important;
+    padding-left: 2rem;
+}

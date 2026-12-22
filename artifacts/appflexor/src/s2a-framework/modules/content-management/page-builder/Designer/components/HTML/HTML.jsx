@@ -5,6 +5,7 @@ import HTMLPropsEditor from "../../props-editor/HTMLPropsEditor";
 import ChildrenModal from "../../../../../../components/ChildrenModal/ChildrenModal";
 import { evaluateExpression } from "../../../datalist-viewer/datalist-filter-helpers/DatalistFilters";
 import TextToSpeech from "../../../../../../components/TextToSpeech";
+import "./HTML.css";
 /**
  *
  * @param {mode, label, handleChangeEvent} props
@@ -180,7 +181,7 @@ function RenderHTML({ componentData, htmlCollection }) {
         <div
           ref={contentRef}
           style={{ width: "inherit" }}
-          className="content-body p-2"
+          className="content-body html-content p-2"
         >
           <Interweave content={htmlContent} />
         </div>
@@ -188,7 +189,9 @@ function RenderHTML({ componentData, htmlCollection }) {
     </>
   ) : (
     <>
-      <Interweave content={htmlContent} />
+      <div className="html-content">
+        <Interweave content={htmlContent} />
+      </div>
     </>
   );
 }
