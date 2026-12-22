@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AppContext } from "../../../../../AppContext";
 import { ErrorBoundary } from "../../../../utils/ErrorBoundry";
 import { tryParseJSONObject } from "../../../../utils/utils";
@@ -151,6 +151,7 @@ export default function ProcessDashboard(props) {
     const [historyReloadTick, setHistoryReloadTick] = useState(0);
     const [dashboardState, setDashboardState] = useState(INITIAL_DASHBOARD_STATE);
     const [historyState, setHistoryState] = useState(INITIAL_HISTORY_STATE);
+    const hasLoadedLiveDashboard = useRef(false);
 
     const processEngine = appContext?.tenantSubscription?.process_engine || "";
     const tenantId = appContext?.tenantSubscription?.tenant_id || "";
@@ -370,7 +371,9 @@ export default function ProcessDashboard(props) {
                 max_incident_rows: maxIncidentRows,
                 max_sla_rows: maxSlaRows,
             };
-            const silent = reloadTick > 1;
+            // Config and scope effects can schedule more than one initial load.
+            // Keep the first successful load visible as loading regardless of tick count.
+            const silent = hasLoadedLiveDashboard.current;
             if (!silent) {
                 setDashboardState(previous => ({
                     ...previous,
@@ -697,6 +700,7 @@ export default function ProcessDashboard(props) {
                     }));
 
                 if (cancelled) return;
+                hasLoadedLiveDashboard.current = true;
                 setDashboardState({
                     loading: false,
                     error: "",
