@@ -2682,11 +2682,14 @@ function DatalistHeader(_props) {
         modeType.preview === mode ||
         modeType.render === mode ||
         modeType.readonly === mode;
+    const viewType = String(
+        selectedItem?.view || selectedItem?.datalist_type || "TABLE",
+    ).toLowerCase();
 
     if (!isVisible) return null;
 
     return (
-        <div className="s2a-datalist-header">
+        <div className={`s2a-datalist-header s2a-datalist-header--${viewType}`}>
             {/* ── Left: title + record count ── */}
             <div className="s2a-dl-title-wrapper">
                 {!Boolean(hideFormDatalistLabel) && selectedItem && (
@@ -2695,11 +2698,11 @@ function DatalistHeader(_props) {
                         <span className="s2a-dl-count">({recordCountLabel})</span>
                     </div>
                 )}
-                {!Boolean(hideFormDatalistLabel) && selectedItem && (
+                {/* {!Boolean(hideFormDatalistLabel) && selectedItem && (
                     <>
                         <span>{selectedItem?.description}</span>
                     </>
-                )}
+                )} */}
                 {selectedItem?.refresh_interval && (
                     <i
                         className="fa-solid fa-arrows-rotate"

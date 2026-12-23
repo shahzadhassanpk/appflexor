@@ -38,10 +38,10 @@
     --dl-warning-soft: #fffbeb;
 
     /* Typography — unitless values; we use em/rem in the rules below */
-    --dl-fs-xs: 0.72rem;
-    --dl-fs-sm: var(--font-size-base, 0.8125rem);
-    --dl-fs-base: var(--font-size-base, 0.8125rem);
-    --dl-fs-title: 0.9375rem;
+    --dl-fs-xs: var(--font-size-base, 1em);
+    --dl-fs-sm: var(--font-size-sm, 1em);
+    --dl-fs-base: var(--font-size-base, 1em);
+    --dl-fs-title: var(--font-size-title-sm, 1.125em);
 
     /* Shape */
     --dl-radius: 6px;
@@ -802,6 +802,10 @@
     display: none;
 }
 
+.s2a-view-table {
+    container-type: inline-size;
+}
+
 .s2a-view-list {
     container-type: inline-size;
     display: flex;
@@ -819,8 +823,8 @@
 .s2a-view-list .s2a-dl-actions {
     padding: 10px 12px;
     margin-bottom: 10px;
-    background: var(--dl-bg-alt);
-    border: 1px solid var(--dl-border-subtle);
+    background: var(--primary-color);
+    border: 1px solid var(--border-color);
     border-radius: 0;
 }
 
@@ -886,7 +890,7 @@
     min-width: 0;
     overflow: hidden;
     color: var(--text-muted, #64748b);
-    font-size: var(--dl-fs-xs);
+    font-size: var(--dl-fs-sm);
     font-weight: 600;
     letter-spacing: 0.025em;
     text-overflow: ellipsis;
@@ -1017,14 +1021,165 @@
 }
 
 .s2a-view-table .s2a-dl-footer {
-    margin-top: 2px;
-    padding: 8px 12px 0;
+    margin-top: 0;
+    padding: 10px 12px;
     background: var(--dl-bg, #fff);
+    border-top: 1px solid var(--dl-border-subtle);
 }
 
 .s2a-view-table .s2a-dl-pagination {
-    gap: 10px;
-    padding: 8px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 0;
+}
+
+.s2a-view-table .s2a-dl-pag-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+}
+
+.s2a-view-table .s2a-dl-pag-rows {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.s2a-view-table .s2a-dl-pag-nav {
+    width: auto;
+    margin-left: 0;
+    justify-content: flex-end;
+}
+
+.s2a-view-table .s2a-dl-pag-prev,
+.s2a-view-table .s2a-dl-pag-next,
+.s2a-view-table .s2a-dl-pag-num {
+    min-height: 34px;
+}
+
+@container (max-width: 580px) {
+    .s2a-view-table .s2a-table {
+        display: block;
+        width: 100% !important;
+        min-width: 100%;
+        max-width: 100%;
+        table-layout: fixed;
+        margin-bottom: 0;
+        border-collapse: separate;
+    }
+
+    .s2a-view-table .s2a-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .s2a-view-table .s2a-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .s2a-view-table .s2a-table tbody tr.table-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        min-width: 0;
+        padding: 8px 8px 8px 8px;
+        background: var(--dl-bg, #fff);
+        border: 1px solid var(--dl-border-subtle);
+        border-radius: 10px;
+    }
+
+    .s2a-view-table .s2a-table tbody tr.table-row:hover {
+        background: var(--dl-bg, #fff) !important;
+        border-color: color-mix(in srgb, var(--dl-primary) 40%, var(--dl-border));
+    }
+
+    .s2a-view-table .s2a-table td.s2a-table-data {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        width: auto;
+        min-width: 0;
+        padding: 5px 3px;
+        border: 0;
+        font-size: var(--dl-fs-sm);
+    }
+
+    .s2a-view-table .s2a-table td.s2a-table-data::before {
+        content: attr(data-cell);
+        flex: 0 0 34%;
+        max-width: 110px;
+        overflow: hidden;
+        color: var(--text-muted, #64748b);
+        font-size: var(--dl-fs-xs);
+        font-weight: 600;
+        text-overflow: ellipsis;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .s2a-view-table .s2a-table td.s2a-table-data--heading {
+        display: block;
+        padding: 4px 0 8px;
+        margin-bottom: 3px;
+        border-bottom: 1px solid var(--dl-border-subtle);
+        font-weight: 700;
+    }
+
+    .s2a-view-table .s2a-table td.s2a-table-data--heading::before,
+    .s2a-view-table .s2a-table td.allactions::before {
+        display: none;
+        content: none;
+    }
+
+    .s2a-view-table .s2a-table td.s2a-table-data--heading .s2a-cell {
+        font-size: 0.95rem;
+        font-weight: 700;
+    }
+
+    .s2a-view-table .s2a-table td.allactions {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 0;
+        border: 0;
+        text-align: center;
+    }
+
+    .s2a-view-table .s2a-table .s2a-kebab-btn {
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--dl-border-subtle);
+        border-radius: 0;
+        background: var(--dl-bg, #fff);
+    }
+
+    .s2a-view-table .s2a-dl-pagination {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .s2a-view-table .s2a-dl-pag-summary {
+        justify-content: space-between;
+    }
+
+    .s2a-view-table .s2a-dl-pag-nav {
+        width: 100%;
+        padding-top: 8px;
+        border-top: 1px solid var(--dl-border-subtle);
+        justify-content: center;
+    }
 }
 
 @media (max-width: 575.98px) {
@@ -1052,7 +1207,8 @@
 
     .s2a-view-list .s2a-list-fields {
         grid-template-columns: minmax(0, 1fr);
-        gap: 9px 12px;
+        gap: 0px 12px;
+        margin-top: 5px;
     }
 
     .s2a-view-list .s2a-dl-pagination {
@@ -1080,6 +1236,31 @@
 }
 
 @media (max-width: 767.98px) {
+    .s2a-datalist-header--table {
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .s2a-datalist-header--table .s2a-dl-title-wrapper,
+    .s2a-datalist-header--table .s2a-dl-toolbar,
+    .s2a-datalist-header--table .s2a-dl-search {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .s2a-datalist-header--table .s2a-dl-toolbar {
+        flex: 1 1 auto;
+    }
+
+    .s2a-datalist-header--table .s2a-dl-search,
+    .s2a-datalist-header--table .s2a-global-filter {
+        flex: 1 1 100%;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
     .datalist-mobile-swap {
         display: flex !important;
         flex-direction: column !important;

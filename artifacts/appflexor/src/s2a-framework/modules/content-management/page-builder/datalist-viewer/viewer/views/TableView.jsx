@@ -39,7 +39,7 @@ const TableView = props => {
                             key={row.id || i}
                             className="table-row"
                         >
-                            {row.cells.map(cell => {
+                            {row.cells.map((cell, cellIndex) => {
                                 const db_column =
                                     typeof cell.column.Header !== "function"
                                         ? cell.column.Header
@@ -48,7 +48,7 @@ const TableView = props => {
                                     <td
                                         key={cell.column.id}
                                         {...cell.getCellProps()}
-                                        className={`s2a-table-data ${cell.column.className || ""}`}
+                                        className={`s2a-table-data ${cell.column.className || ""} ${cellIndex === 0 ? "s2a-table-data--heading" : ""}`}
                                         title={
                                             titleShowingFields[
                                                 cell.column.datatype

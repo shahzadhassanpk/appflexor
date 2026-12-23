@@ -557,7 +557,7 @@ body .s2a-page {
     display: flex;
     align-items: center;
     color: color-mix(in srgb, var(--font-color) 82%, var(--navigation-color));
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     line-height: 1.2;
 }
 
