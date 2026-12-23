@@ -3,6 +3,7 @@ import { Interweave } from "interweave";
 export default function DatalistActionsButtons(props) {
     const {
         flag,
+        viewType = "TABLE",
         handleAddNew,
         viewerBtn,
         setViewerBtn,
@@ -14,7 +15,7 @@ export default function DatalistActionsButtons(props) {
     } = props;
 
     return (
-        <div className="s2a-dl-actions">
+        <div className={`s2a-dl-actions s2a-dl-actions--${String(viewType).toLowerCase()}`}>
             {/* ── New — primary filled button ── */}
             {flag.add === true && (
                 <button

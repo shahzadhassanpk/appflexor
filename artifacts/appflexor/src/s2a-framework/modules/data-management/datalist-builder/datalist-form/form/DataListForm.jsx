@@ -630,6 +630,9 @@ export default function DataListForm(props) {
                                             }))
                                         }
                                     />
+                                    <small className="form-text text-muted d-block mt-1">
+                                        List displays records as labeled cards; Table displays sortable columns with compact row actions.
+                                    </small>
                                 </div>
                                 {(selectedItem?.view === "GALLERY" || selectedItem?.view === "CART") && (
                                     <>

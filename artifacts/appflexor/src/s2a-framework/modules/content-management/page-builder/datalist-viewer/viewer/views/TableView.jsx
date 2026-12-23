@@ -1,10 +1,8 @@
 import React, {useEffect, useState} from "react";
-import useScreenWidth from "../../../../../../components/custom-hooks/useScreenWidth";
-import { numberFormat } from "../../../../../../utils/utils";
-
 const TableView = props => {
     const {
         getTableProps,
+        viewType = "TABLE",
         getTableBodyProps,
         page,
         prepareRow,
@@ -13,28 +11,18 @@ const TableView = props => {
         headerGroups,
         onFilterClick,
         titleShowingFields,
-        parentDivWidth,
-        hideLabel,
-        hideSearch,
         hidePagination,
-        hideCheckBoxes,
         hideActions,
-        hideFormDatalistLabel,
     } = props;
-    const screenWidth = parentDivWidth;
     const [footer, setFooter] = useState(false);
 
     useEffect(() => {
-            if(hideActions && hidePagination){
-                setFooter(false);
-            }else{
-                setFooter(true);
-            }
-        }, [hideActions, hidePagination]);
+        setFooter(!(hideActions && hidePagination));
+    }, [hideActions, hidePagination]);
 
     return (
         <table
-            className="s2a-table table"
+            className={`s2a-table table s2a-table--${String(viewType).toLowerCase()}`}
             {...getTableProps()}>
             <DatalistHeader
                 headerGroups={headerGroups}
@@ -47,9 +35,10 @@ const TableView = props => {
                     prepareRow(row);
                     return (
                         <tr
-                            key={i}
+                            {...row.getRowProps()}
+                            key={row.id || i}
                             className="table-row"
-                            {...row.getRowProps()}>
+                        >
                             {row.cells.map(cell => {
                                 const db_column =
                                     typeof cell.column.Header !== "function"
@@ -57,12 +46,9 @@ const TableView = props => {
                                         : "";
                                 return (
                                     <td
-                                        className={
-                                            db_column + " " + screenWidth > 400
-                                                ? "s2a-table-data"
-                                                : // ? "s2a-table-data cell-text"
-                                                  "s2a-table-data"
-                                        }
+                                        key={cell.column.id}
+                                        {...cell.getCellProps()}
+                                        className={`s2a-table-data ${cell.column.className || ""}`}
                                         title={
                                             titleShowingFields[
                                                 cell.column.datatype
@@ -70,7 +56,6 @@ const TableView = props => {
                                                 ? cell.value
                                                 : ""
                                         }
-                                        {...cell.getCellProps()}
                                         data-cell={db_column}>
                                         <div className="s2a-cell">
                                             {/* {cell.column.datatype=="autoincrement"? numberFormat(parseInt(cell.value)) :cell.render("Cell")} */}

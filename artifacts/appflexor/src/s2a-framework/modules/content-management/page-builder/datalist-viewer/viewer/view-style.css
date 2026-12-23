@@ -797,6 +797,363 @@
 }
 
 /* ── Column filter row inputs ────────────────────────────────────────────── */
+/* LIST uses record cards and card level actions; TABLE retains a data-grid layout. */
+.datalist-mobile-view-switch {
+    display: none;
+}
+
+.s2a-view-list {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.s2a-view-list .table-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.s2a-view-list .s2a-dl-actions {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: var(--dl-bg-alt);
+    border: 1px solid var(--dl-border-subtle);
+    border-radius: 0;
+}
+
+.s2a-view-list .s2a-list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0 !important;
+    gap: 8px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.s2a-view-list .s2a-list-item {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    padding: 14px 54px 14px 16px;
+    background: var(--dl-bg, #fff);
+    border: 1px solid var(--dl-border-subtle);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.s2a-view-list .s2a-list-item:hover {
+    background: var(--dl-bg, #fff);
+    border-color: color-mix(in srgb, var(--dl-primary) 40%, var(--dl-border));
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+}
+
+.s2a-view-list .s2a-list-item.active {
+    background: color-mix(in srgb, var(--dl-primary) 5%, var(--dl-bg, #fff));
+    border-color: color-mix(in srgb, var(--dl-primary) 55%, var(--dl-border));
+    box-shadow: inset 3px 0 0 var(--dl-primary);
+}
+
+.s2a-view-list .s2a-list-field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    color: var(--font-color, #1e293b);
+}
+
+.s2a-view-list .s2a-list-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 16px;
+}
+
+.s2a-view-list .s2a-list-fields > .s2a-list-field:not(.allactions) {
+    grid-column: auto !important;
+    width: auto;
+    max-width: 100%;
+}
+
+.s2a-view-list .s2a-list-field-label {
+    display: block;
+    flex: 0 1 26%;
+    max-width: 110px;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-muted, #64748b);
+    font-size: var(--dl-fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.s2a-view-list .s2a-list-field.heading {
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--dl-border-subtle);
+}
+
+.s2a-view-list .s2a-list-field.heading .s2a-list-field-label {
+    display: none;
+}
+
+.s2a-view-list .s2a-list-field.heading .s2a-cell {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.s2a-view-list .s2a-list-field.allactions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: auto;
+}
+
+.s2a-view-list .s2a-list-field.allactions .s2a-list-field-label {
+    display: none;
+}
+
+.s2a-view-list .s2a-list-field:not(.heading):not(.allactions) {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.s2a-view-list .s2a-list-field:not(.heading):not(.allactions) .s2a-cell {
+    flex: 1 1 52%;
+    min-width: 0;
+}
+
+.s2a-view-list .datalist-actions-row,
+.s2a-view-table .datalist-actions-row {
+    justify-content: center;
+}
+
+.s2a-view-list .s2a-kebab-btn {
+    width: 34px;
+    height: 34px;
+    border-color: var(--dl-border-subtle);
+    background: var(--dl-bg, #fff);
+    color: var(--font-color, #334155);
+    border-radius: 0;
+}
+
+.s2a-view-list .s2a-dl-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 10px 12px;
+    background: var(--dl-bg, #fff);
+    border: 1px solid var(--dl-border-subtle);
+    border-radius: 0;
+    box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.s2a-view-list .s2a-dl-pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 0;
+}
+
+.s2a-view-list .s2a-dl-pag-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.s2a-view-list .s2a-dl-pag-rows {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.s2a-view-list .s2a-dl-pag-rows select {
+    min-width: 54px;
+    height: 32px;
+}
+
+.s2a-view-list .s2a-dl-pag-nav {
+    gap: 5px;
+}
+
+.s2a-view-list .s2a-dl-pag-prev,
+.s2a-view-list .s2a-dl-pag-next {
+    padding: 5px 9px;
+    border-radius: 0;
+}
+
+.s2a-view-list .s2a-dl-pag-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 0;
+}
+
+.s2a-view-list .s2a-dl-actions .btn,
+.s2a-view-list .s2a-dl-pag-rows select {
+    border-radius: 0 !important;
+}
+
+.s2a-view-table .s2a-dl-actions {
+    justify-content: flex-end;
+    padding: 8px 0 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--dl-border-subtle);
+}
+
+.s2a-view-table .s2a-table td.allactions {
+    width: 52px;
+    min-width: 52px;
+    text-align: center;
+}
+
+.s2a-view-table .s2a-dl-footer {
+    margin-top: 2px;
+    padding: 8px 12px 0;
+    background: var(--dl-bg, #fff);
+}
+
+.s2a-view-table .s2a-dl-pagination {
+    gap: 10px;
+    padding: 8px 0;
+}
+
+@media (max-width: 575.98px) {
+    .s2a-view-list .s2a-dl-pagination,
+    .s2a-view-table .s2a-dl-pagination {
+        justify-content: center;
+    }
+
+    .s2a-view-list .s2a-dl-pag-nav,
+    .s2a-view-table .s2a-dl-pag-nav {
+        width: 100%;
+        margin-left: 0;
+        justify-content: center;
+    }
+
+    .s2a-view-table .s2a-dl-actions {
+        justify-content: flex-start;
+    }
+}
+
+@container (max-width: 420px) {
+    .s2a-view-list .s2a-list-item {
+        padding: 12px 12px 12px 12px;
+    }
+
+    .s2a-view-list .s2a-list-fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px 12px;
+    }
+
+    .s2a-view-list .s2a-dl-pagination {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .s2a-view-list .s2a-dl-pag-summary {
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    .s2a-view-list .s2a-dl-pag-info {
+        white-space: nowrap;
+    }
+
+    .s2a-view-list .s2a-dl-pag-nav {
+        width: 100%;
+        margin-left: 0;
+        padding-top: 8px;
+        border-top: 1px solid var(--dl-border-subtle);
+        justify-content: center;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .datalist-mobile-swap {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px;
+    }
+
+    .datalist-mobile-swap > .datalist-table,
+    .datalist-mobile-swap > #form-viewer {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 auto !important;
+    }
+
+    .datalist-mobile-swap > .datalist-table:has(.s2a-view-list) {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100dvh - 180px);
+    }
+
+    .datalist-mobile-swap > .datalist-table:has(.s2a-view-list) > .s2a-react-table {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .datalist-mobile-view-switch {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex !important;
+        width: 100%;
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid #dbe2ee;
+        border-radius: 12px;
+        background: #eef2f8;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .datalist-mobile-view-switch__tab {
+        display: inline-flex;
+        flex: 1 1 50%;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 40px;
+        padding: 7px 12px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        background: transparent;
+        color: #526174;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.2;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .datalist-mobile-view-switch__tab.is-active {
+        border-color: #e0e7f0;
+        background: #fff;
+        color: var(--dl-primary, #4f46e5);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .datalist-mobile-view-switch__tab:focus-visible {
+        outline: 2px solid var(--dl-primary, #4f46e5);
+        outline-offset: 2px;
+    }
+
+    .datalist-mobile-swap[data-mobile-panel="list"] > #form-viewer,
+    .datalist-mobile-swap[data-mobile-panel="form"] > .datalist-table {
+        display: none !important;
+    }
+}
+
 .s2a-default-filter .form-control,
 .s2a-default-filter .form-select,
 .s2a-default-filter input,

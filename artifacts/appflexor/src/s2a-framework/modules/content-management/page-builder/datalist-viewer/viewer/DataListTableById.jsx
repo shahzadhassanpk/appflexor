@@ -384,6 +384,7 @@ export default function DataListTableById(props) {
         datalist_aside_width: undefined,
         mode: undefined,
     });
+    const [mobileListFormPanel, setMobileListFormPanel] = useState("list");
     // (select,radio,checklist) form fields to make option for filters
     const [formDataForFilter, setFormDataForFilter] = useState({
         fields: {},
@@ -1138,6 +1139,7 @@ export default function DataListTableById(props) {
 
     function handleListEdit(row) {
         let editAction = getAction(flag.actions, "edit");
+        setMobileListFormPanel("form");
         handleEdit(row.original, undefined, editAction);
     }
 
@@ -1671,6 +1673,7 @@ export default function DataListTableById(props) {
                 let url = `/app/page-form-viewer?formKey=${selectedItem.form_key}&businessKey=new&external=true`;
                 window.open(url, replaceFunction[addAction.hyper_target]);
             } else if (userFunctions[addAction.hyper_target]) {
+                setMobileListFormPanel("form");
                 setFormAndModalConfig(pre => ({
                     ...pre,
                     form: selectedItem.form_key,
@@ -1689,6 +1692,7 @@ export default function DataListTableById(props) {
     }
 
     function handleClose() {
+        setMobileListFormPanel("list");
         setFormAndModalConfig({
             form: "",
             formId: "",
@@ -2256,6 +2260,9 @@ export default function DataListTableById(props) {
     const handleSummaryCardClick = card => {
         requestDatalistWithSummaryCard(card);
     };
+    const isListView = selectedItem?.view === "LIST";
+    const showMobileListFormSwitch =
+        isListView && formAndModalConfig.type === "aside";
 
     if (show)
         return (
@@ -2371,7 +2378,32 @@ export default function DataListTableById(props) {
                                         </>
                                     </Modal.Body>
                                 </Modal>
-                                <div className={tableAndFormClass()}>
+                                <div
+                                    className={`${tableAndFormClass()} ${isListView ? "datalist-mobile-swap" : ""}`}
+                                    data-mobile-panel={mobileListFormPanel}>
+                                    {showMobileListFormSwitch && (
+                                        <div
+                                            className="datalist-mobile-view-switch"
+                                            role="group"
+                                            aria-label="Record list and form">
+                                            <button
+                                                type="button"
+                                                className={`datalist-mobile-view-switch__tab${mobileListFormPanel === "list" ? " is-active" : ""}`}
+                                                aria-pressed={mobileListFormPanel === "list"}
+                                                onClick={() => setMobileListFormPanel("list")}>
+                                                <i className="fa-solid fa-list me-2" aria-hidden="true" />
+                                                List
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={`datalist-mobile-view-switch__tab${mobileListFormPanel === "form" ? " is-active" : ""}`}
+                                                aria-pressed={mobileListFormPanel === "form"}
+                                                onClick={() => setMobileListFormPanel("form")}>
+                                                <i className="fa-regular fa-rectangle-list me-2" aria-hidden="true" />
+                                                Form
+                                            </button>
+                                        </div>
+                                    )}
                                     {formAndModalConfig.type !== "switch" && (
                                         <div
                                             className={`datalist-table ${formAndModalConfig.type

@@ -93,8 +93,6 @@ export default function ReactTable({
     hideActions,
     hideFormDatalistLabel,
 }) {
-    const currentDivRef = useRef(null);
-    const [currentDivWidth, setCurrentDivWidth] = useState(0);
     const lookupModalRef = useRef(null);
     const [lookupOptions, setLookupOptions] = useState([]);
     const [selectedLookupIds, setSelectedLookupIds] = useState([]);
@@ -107,17 +105,14 @@ export default function ReactTable({
         bulkAction => bulkAction.code === selectedBulkActionId,
     );
 
-    useEffect(() => {
-        // console.log(currentDivRef.current.offsetWidth)
-        setCurrentDivWidth(currentDivRef.current.offsetWidth);
-    }, []);
-
     const notIncludeFooter = {
         Action: true,
         selection_placeholder_0: true,
         "Table Data": true,
     };
     const datalistType = selectedItem.datalist_type;
+    const viewType = selectedItem?.view || selectedItem?.datalist_type || "TABLE";
+    const viewLayoutClass = viewType === "LIST" ? "s2a-view-list" : "s2a-view-table";
     const defaultColumn = useMemo(
         !datalistType || datalistType === "TABLE"
             ? () => ({
@@ -521,7 +516,7 @@ export default function ReactTable({
 
     const Table = (
         <TableView
-            parentDivWidth={currentDivWidth}
+            viewType={viewType}
             getTableProps={getTableProps}
             getTableBodyProps={getTableBodyProps}
             page={page}
@@ -542,6 +537,7 @@ export default function ReactTable({
 
     const Listing = (
         <ListingView
+            viewType={viewType}
             page={page}
             prepareRow={prepareRow}
             handleListEdit={handleListEdit}
@@ -710,8 +706,7 @@ export default function ReactTable({
 
     return (
         <div
-            ref={currentDivRef}
-            className="table-container s2a-react-table">
+            className={`table-container s2a-react-table ${viewLayoutClass}`}>
             {/* Action buttons — above table */}
             {mode === modeType.render && !hideActions && (
                 <DatalistActionsButtons
@@ -719,6 +714,7 @@ export default function ReactTable({
                     selectedExport={selectedExportAction}
                     resetAllFilters={resetAllFiltersAction}
                     flag={flag}
+                    viewType={viewType}
                     handleAddNew={handleAddNewAction}
                     viewerBtn={viewerBtnAction}
                     setViewerBtn={setViewerBtnAction}
@@ -857,6 +853,7 @@ export default function ReactTable({
             {mode === modeType.render && flag.pagination === true && (
                 <div className="s2a-dl-footer">
                     <Pagination
+                        viewType={viewType}
                         gotoPage={gotoPage}
                         canPreviousPage={canPreviousPage}
                         previousPage={previousPage}
