@@ -61,7 +61,7 @@ function NotFound({ showLogin = false }) {
                             The page you're looking for doesn't exist or you don't have permission to view it.
                         </p>
                         <button 
-                            onClick={() => window.history.back()}
+                            onClick={() => window.history.back() || "/app/"}
                             className="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition-colors"
                         >
                             <i className="fa-solid fa-arrow-left"></i>

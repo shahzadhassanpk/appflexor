@@ -302,17 +302,25 @@ function TopNavbar({
                                         <Breadcrumb />
                                     </div>
                                 )}
+
                             <div className="top-navbar-actions d-flex justify-content-end align-items-center">
-                                <button
-                                    type="button"
-                                    title="Help &amp; Documentation"
-                                    aria-label="Help and Documentation"
-                                    className="top-navbar-icon navbar-action-button"
-                                    data-bs-toggle="offcanvas"
-                                    data-bs-target="#docViewerOffcanvas"
-                                    aria-controls="docViewerOffcanvas">
-                                    <i className="fa-regular fa-circle-question"></i>
-                                </button>
+                                {appContext.userGroups &&
+                                            appContext.userGroups.group_code &&
+                                            appContext.userGroups.group_code.indexOf(
+                                                "GUEST",
+                                            ) === -1 && (
+                                    <button
+                                        type="button"
+                                        title="Help &amp; Documentation"
+                                        aria-label="Help and Documentation"
+                                        className="top-navbar-icon navbar-action-button"
+                                        data-bs-toggle="offcanvas"
+                                        data-bs-target="#docViewerOffcanvas"
+                                        aria-controls="docViewerOffcanvas">
+                                        <i className="fa-regular fa-circle-question"></i>
+                                    </button>
+                                )
+                                }
                                 <button
                                     type="button"
                                     aria-label={`Switch to ${isLight ? "dark" : "light"} mode`}
@@ -496,7 +504,7 @@ function TopNavbar({
                                                     aria-label="Login"
                                                     onClick={handleLogin}
                                                     className="top-navbar-icon navbar-action-button">
-                                                    <i className="bi bi-box-arrow-in-right"></i>
+                                                    <i className="bi bi-person-circle me-1"></i>
                                                 </button>
                                                 {appContext?.channel
                                                     ?.allow_signup ===
@@ -519,6 +527,7 @@ function TopNavbar({
                                     </React.Fragment>
                                 )}
                             </div>
+
                         </div>
                     </div>
 
