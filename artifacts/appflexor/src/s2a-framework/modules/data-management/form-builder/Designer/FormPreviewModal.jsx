@@ -6,13 +6,38 @@ import RenderFormFields from "../Forms/FormViewer/RenderFormFields";
 
 const PREVIEW_DATA_KEYS = {};
 
+function getPreviewPageList(value) {
+    let pages = value;
+
+    if (typeof pages === "string") {
+        try {
+            pages = JSON.parse(pages);
+        } catch {
+            return [];
+        }
+    }
+
+    if (Array.isArray(pages)) return pages;
+    if (Array.isArray(pages?.pages)) return pages.pages;
+    if (Array.isArray(pages?.multipageDesign)) return pages.multipageDesign;
+    if (pages && typeof pages === "object" && pages.design) return [pages];
+    if (pages && typeof pages === "object") {
+        const pageValues = Object.values(pages);
+        if (pageValues.length > 0 && pageValues.every(page => page?.design)) {
+            return pageValues;
+        }
+    }
+
+    return [];
+}
+
 function FormPreviewModal() {
     const formContext = useContext(FormContext);
     const formTitle = formContext.selectedForm?.name?.trim();
     const isMultiPage =
         formContext.enableMultiPage ||
         formContext.selectedForm?.enable_multipage === "YES";
-    const previewPages = (formContext.multipageDesign || []).map(page =>
+    const previewPages = getPreviewPageList(formContext.multipageDesign).map(page =>
         page.id === formContext.selectedFormPage?.id
             ? {
                   ...page,

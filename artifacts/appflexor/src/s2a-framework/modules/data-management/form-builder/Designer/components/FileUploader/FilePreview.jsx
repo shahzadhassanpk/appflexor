@@ -72,6 +72,7 @@ export default function FilePreview({ previewFile, setPreviewFile }) {
     };
 
     const getPreviewUrl = () =>
+        previewFile.previewUrl ||
         `/file/service/${previewFile.table}/${previewFile.id}/${previewFile.name}?disposition=inline`;
 
     const isDate = val =>

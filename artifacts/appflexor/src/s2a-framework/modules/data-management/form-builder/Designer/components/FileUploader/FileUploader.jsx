@@ -1,10 +1,11 @@
 import axios from "axios";
 import React, { useDebugValue, useEffect, useRef, useState } from "react";
-import { Modal, Button } from "react-bootstrap";
+import { Modal } from "react-bootstrap";
 import { ErrorBoundary } from "../../../../../../utils/ErrorBoundry";
 import { evaluateExpression } from "../../../../../content-management/page-builder/datalist-viewer/datalist-filter-helpers/DatalistFilters";
 import FileUploaderPropsEditor from "../../props-editors/FileUploaderPropsEditor";
 import FilePreview from "./FilePreview";
+import "./FileUploader.css";
 /**
  *
  *
@@ -44,17 +45,27 @@ function FileUploader(props) {
                     setDisable(
                         evaluateExpression({ expression: disableExp }, data),
                     );
+                } else {
+                    setDisable(false);
                 }
                 if (visibleExp && visibleExp !== "") {
                     setVisible(
                         !evaluateExpression({ expression: visibleExp }, data),
                     );
+                } else {
+                    setVisible(true);
                 }
             } catch (error) {
                 console.log(error);
             }
         }
-    }, [data]);
+    }, [
+        data,
+        props.mode,
+        props.modeType,
+        props.component?.data?.disabled,
+        props.component?.data?.condition,
+    ]);
     // const [fileNameMapping, setFileNameMapping] = useState({});
     // const [fileStatusMapping, setFileStatusMapping] = useState({});
 
@@ -193,7 +204,9 @@ function FileUploader(props) {
 
     function handleChange(event) {
         let key = event.target.id;
-        let filesSelected = event.target.files;
+        // Snapshot File objects before the input is cleared so async FileReader
+        // callbacks can still read the selected files.
+        let filesSelected = Array.from(event.target.files || []);
         let fileNames = "";
         let fileDataObj = {};
 
@@ -241,8 +254,10 @@ function FileUploader(props) {
                                     id: props.formData["id"],
                                     column: key,
                                     name,
+                                    size: filesSelected[i].size,
                                     table: metaData.table,
-                                    // status: status.added,
+                                    previewUrl: content,
+                                    status: status.added,
                                 },
                             ];
                         });
@@ -263,8 +278,10 @@ function FileUploader(props) {
                                     id: props.formData["id"],
                                     column: key,
                                     name,
+                                    size: filesSelected[i].size,
                                     table: metaData.table,
-                                    // status: status.added,
+                                    previewUrl: content,
+                                    status: status.added,
                                 },
                             ];
                         });
@@ -301,12 +318,9 @@ function FileUploader(props) {
     }
 
     function removeFileNew(file) {
-        let newArr = filesCollection.map(currenFile => {
-            if (file.name === currenFile.name) {
-                currenFile.status = status.deleted;
-            }
-            return currenFile;
-        });
+        const newArr = filesCollection.filter(
+            currentFile => currentFile.name !== file.name,
+        );
 
         setFilesCollection(newArr);
 
@@ -317,12 +331,9 @@ function FileUploader(props) {
         //     return currenFile;
         // });
 
-        let newArr2 = encodedFilesCollection.filter(currenFile => {
-            if (file.name === currenFile.name) {
-                return false;
-            }
-            return true;
-        });
+        const newArr2 = encodedFilesCollection.filter(
+            currentFile => currentFile.fileName !== file.name,
+        );
 
         setEncodedFilesCollection(newArr2);
 
@@ -367,7 +378,7 @@ function FileUploader(props) {
                     `/file/service/${file.table}/${file.id}/${file.name}`,
                     config,
                 )
-                .then(function (response) {});
+                .then(function (response) { });
         } catch (e) {
             console.error("Error while sending delete request:" + e);
         }
@@ -417,21 +428,44 @@ function FileUploader(props) {
                                 onClick={() => setShow(true)}></span>
                         )}
                     {!props.isInDatalistMode && (
-                        <>
-                            <label className="form-label">
-                                {componentData.label
-                                    ? componentData.label
-                                    : "File Uploader"}
-                                {componentData.required &&
-                                    componentData.required === "YES" && (
-                                        <span className="text-danger">
-                                            &nbsp;*
-                                        </span>
-                                    )}
-                            </label>
-                        </>
+                        <label className="form-label s2a-file-uploader__label">
+                            {componentData.label
+                                ? componentData.label
+                                : "File Uploader"}
+                            {componentData.required &&
+                                componentData.required === "YES" && (
+                                    <span className="text-danger">
+                                        &nbsp;*
+                                    </span>
+                                )}
+                        </label>
                     )}
                     <div className="file-uploader-input">
+                        {props.mode &&
+                            props.modeType &&
+                            (props.mode === props.modeType.render ||
+                                props.mode === props.modeType.preview) && (
+                                (componentData.multi_file === "YES" ||
+                                    !filesCollection.some(
+                                        file => file.status !== status.deleted,
+                                    )) && <Uploader
+                                    multiple={componentData.multi_file === "YES"}
+                                    id={componentData.db_column}
+                                    onChange={handleChange}
+                                    disabled={componentData.readonly === "YES" || disable}
+                                />
+                            )}
+                        {props.mode &&
+                            props.modeType &&
+                            (props.mode === props.modeType.design ||
+                                props.mode === props.modeType.readonly) && (
+                                <Uploader
+                                    multiple={componentData.multi_file === "YES"}
+                                    id={componentData.db_column}
+                                    disabled={props.mode === props.modeType.readonly}
+                                    designMode={props.mode === props.modeType.design}
+                                />
+                            )}
                         {props.mode &&
                             props.modeType &&
                             (props.mode === props.modeType.design ||
@@ -442,6 +476,7 @@ function FileUploader(props) {
                                         <FileBadge
                                             key={file.name}
                                             file={file}
+                                            recordId={props.formData?.id}
                                             removeFile={removeFile}
                                             setPreviewFile={setPreviewFile}
                                         />
@@ -468,56 +503,13 @@ function FileUploader(props) {
                             disabled={props.mode && props.mode === props.modeType.design}
                         /> */}
 
-                                    {
-                                        <div className="col-sm-*">
-                                            <Uploader
-                                                multiple={
-                                                    componentData.multi_file ===
-                                                    "YES"
-                                                        ? true
-                                                        : false
-                                                }
-                                                type="file"
-                                                className={`form-control form-control-sm ${
-                                                    componentData.required &&
-                                                    componentData.required ===
-                                                        "YES"
-                                                        ? obj[
-                                                              componentData
-                                                                  .db_column
-                                                          ] === ""
-                                                            ? "form-control-danger"
-                                                            : ""
-                                                        : ""
-                                                } `}
-                                                id={
-                                                    componentData.db_column &&
-                                                    componentData.db_column
-                                                }
-                                                // value={obj[obj.key] ? obj[obj.key] : ""}
-                                                // value={obj[componentData.db_column]}
-                                                onChange={handleChange}
-                                                disabled={
-                                                    props.mode ===
-                                                    props.modeType.design
-                                                        ? true
-                                                        : componentData.readonly ===
-                                                          "YES"
-                                                        ? true
-                                                        : disable
-                                                        ? true
-                                                        : false
-                                                }
-                                            />
-                                        </div>
-                                    }
-
                                     <div className="d-flex flex-wrap">
                                         {filesCollection.map(file => (
                                             <FileBadge
                                                 key={file.name}
                                                 file={file}
-                                                removeFile={removeFile}
+                                                recordId={props.formData?.id}
+                                                removeFile={file.status === status.added ? removeFileNew : removeFile}
                                                 setPreviewFile={setPreviewFile}
                                                 mode="readonly"
                                             />
@@ -556,22 +548,20 @@ function FileUploader(props) {
                         <span>Edit File Uploader</span>
                         <div className="d-flex">
                             <div
-                                className={`${
-                                    toggleModalWindow === "maximize"
+                                className={`${toggleModalWindow === "maximize"
                                         ? "visually-hidden"
                                         : ""
-                                } `}
+                                    } `}
                                 onClick={() => setToggleModalWindow("maximize")}
                                 data-bs-toggle="tooltip"
                                 data-bs-title="Maximize window">
                                 <i className="fa-regular fa-window-maximize modal-resize"></i>
                             </div>
                             <div
-                                className={`${
-                                    toggleModalWindow === "restore"
+                                className={`${toggleModalWindow === "restore"
                                         ? "visually-hidden"
                                         : ""
-                                } `}
+                                    } `}
                                 onClick={() => setToggleModalWindow("restore")}
                                 data-bs-toggle="tooltip"
                                 data-bs-title="Restore Window">
@@ -596,141 +586,111 @@ function FileUploader(props) {
     );
 }
 
-function FileBadge({ file, removeFile, setPreviewFile, mode }) {
+function FileBadge({ file, recordId, removeFile, setPreviewFile, mode }) {
     const fileName = String(file?.name || "");
     const ext = fileName.split("?")[0].split(".").pop().toLowerCase();
     const isImage = ["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext);
     const isPdf = ext === "pdf";
     const isCsv = ext === "csv";
     const fileStatus = String(file?.status || status.uploaded).toUpperCase();
-    const canPreview = Boolean(file?.id) && fileStatus !== status.deleted;
+    const fileId = file?.id ?? recordId;
+    const canPreview =
+        Boolean(file?.previewUrl) ||
+        (fileId !== undefined && fileId !== null && fileStatus === status.uploaded);
+    const fileSize = formatFileSize(file?.size);
     return (
-        <div className="d-flex bg-light rounded-1 border text-dark me-1 py-1 px-2 position-relative">
-            <div
-                className="m-auto upload-file-name d-inline-block"
-                title={JSON.stringify(file)}>
-                {file.name}
+        <div className="s2a-file-uploader__file">
+            <div className="d-flex gap-2 align-items-center s2a-file-uploader__file-details">
+                <i className="bi bi-file-earmark-check s2a-file-uploader__file-icon" aria-hidden="true"></i>
+                <div className="s2a-file-uploader__file-info">
+                    <div className="s2a-file-uploader__file-name" title={fileName}>{fileName}</div>
+                </div>
             </div>
-            <div className="ms-2 mt-0 d-flex align-items-center">
+            <div className="s2a-file-uploader__file-actions">
+                <div className="s2a-file-uploader__file-status">
+                    <span>
+                        {fileStatus === status.added
+                            ? fileSize || "Ready to upload"
+                            : fileStatus === status.deleted
+                                ? "Marked for removal"
+                                : fileSize
+                                    ? `${fileSize} • Uploaded`
+                                    : "Uploaded"}
+                    </span>
+                    {fileStatus === status.uploaded && <span className="s2a-file-uploader__status-badge"><i className="bi bi-check-circle-fill" aria-hidden="true"></i> Saved</span>}
+                </div>
                 {(isPdf || isImage || isCsv) && canPreview && (
-                    <i
-                        className="bi bi-eye text-dark text-sm pointer opacity-75  me-2"
-                        style={{
-                            fontSize: "1.5rem",
-                            cursor: "pointer",
-                        }}
-                        onClick={() => setPreviewFile(file)}
-                        title="Preview File"></i>
+                    <button type="button" className="s2a-file-uploader__action" onClick={() => setPreviewFile({ ...file, id: fileId })} title="Preview file">
+                        <i className="bi bi-eye fs-5" aria-hidden="true"></i><span>Preview</span>
+                    </button>
                 )}
-                {file.id ? (
-                    <>
-                        {file.status === status.uploaded ? (
-                            <a
-                                title="Download File"
-                                href={`/file/service/${file.table}/${file.id}/${file.name}`}>
-                                <i className="fa-solid fa-file-arrow-down text-dark text-sm pointer opacity-75  me-2"></i>
-                            </a>
-                        ) : (
-                            <a>
-                                <i className="fa-solid fa-file-arrow-down text-dark text-sm not-allowed opacity-50  me-2"></i>
-                            </a>
-                        )}
-                        {mode == "readonly" && (
-                            <span
-                                title="Delete"
-                                onClick={() => removeFile(file)}>
-                                <i className="fa-solid fa-trash text-danger text-sm pointer opacity-75"></i>
-                            </span>
-                        )}
-                    </>
-                ) : (
-                    <a>
-                        <i className="fa-solid fa-file-arrow-down text-dark text-sm not-allowed opacity-50  me-2"></i>
+                {fileId !== undefined && fileId !== null && fileStatus === status.uploaded && (
+                    <a className="s2a-file-uploader__action" title="Download file" href={`/file/service/${file.table}/${fileId}/${file.name}`}>
+                        <i className="fa-solid fa-file-arrow-down" aria-hidden="true"></i><span>Download</span>
                     </a>
+                )}
+                {mode === "readonly" && (
+                    <button type="button" className="s2a-file-uploader__action is-danger" title="Remove file" onClick={() => removeFile(file)}>
+                        <i className="fa-regular fa-trash-can" aria-hidden="true"></i><span>Remove</span>
+                    </button>
                 )}
             </div>
         </div>
     );
 }
 
-function Uploader({ id, onChange, disabled, multiple }) {
-    const [showModal, setShowModal] = useState(false);
+function formatFileSize(size) {
+    const bytes = Number(size);
+    if (!Number.isFinite(bytes) || bytes < 0) return "";
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
-    const handleOpen = () => setShowModal(true);
-    const handleClose = () => setShowModal(false);
-
-    const handleBrowse = e => {
-        onChange?.(e);
-        handleClose();
+function Uploader({ id, onChange, disabled, multiple, designMode = false }) {
+    const [isDragging, setIsDragging] = useState(false);
+    const inputRef = useRef(null);
+    const handleBrowse = event => {
+        onChange?.(event);
+        event.target.value = "";
     };
 
     const handleDrop = e => {
         e.preventDefault();
+        setIsDragging(false);
         if (disabled) return;
 
         const files = e.dataTransfer.files;
         if (files && files.length > 0) {
-            const event = { target: { files } };
+            const event = { target: { files, id } };
             onChange?.(event);
-            handleClose();
         }
     };
 
     return (
-        <div className="d-inline">
-            {/* Hidden Input */}
+        <div
+            className={`s2a-file-uploader__dropzone${isDragging ? " is-dragging" : ""} ${disabled && !designMode ? " is-disabled" : ""} ${designMode ? " is-design" : ""}`}
+            onDragEnter={e => { e.preventDefault(); if (!disabled) setIsDragging(true); }}
+            onDragOver={e => e.preventDefault()}
+            onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setIsDragging(false); }}
+            onDrop={handleDrop}>
             <input
+                ref={inputRef}
                 type="file"
                 id={id}
-                style={{ display: "none" }}
+                className="visually-hidden"
                 onChange={handleBrowse}
                 disabled={disabled}
                 multiple={multiple}
             />
-            {/* Upload Icon */}
-            <i
-                className="fa-solid fa-upload fs-4 cursor-pointer"
-                onClick={handleOpen}
-                title="Upload"
-                role="button"
-                aria-label="Upload file"></i>
-            {/* Modal with Dropzone */}
-            <Modal
-                show={showModal}
-                onHide={handleClose}
-                dialogClassName="fileupload-modal"
-                backdrop={false} // <- important
-                style={{ zIndex: 2000, border: "1px solid var(--border-color)" }} // <- lift it above parent
-                centered>
-                <Modal.Header closeButton closeVariant="white">
-                    <Modal.Title>Upload Files</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <div
-                        className="dropzone border border-2 rounded p-5 text-center"
-                        onDragOver={e => e.preventDefault()}
-                        onDrop={handleDrop}
-                        onClick={() => document.getElementById(id)?.click()}
-                        style={{
-                            cursor: "pointer",
-                            background: "#fafafa",
-                        }}>
-                        <p>
-                            <strong>Drag & Drop</strong> files here <br /> or{" "}
-                            <span className="text-primary">
-                                click to browse
-                            </span>
-                        </p>
-                    </div>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button
-                        variant="secondary"
-                        onClick={handleClose}>
-                        Cancel
-                    </Button>
-                </Modal.Footer>
-            </Modal>
+            <i className="fa-solid fa-cloud-arrow-up fs-4" aria-hidden="true"></i>
+            <div className="s2a-file-uploader__drop-copy">
+                <span><strong>Drag &amp; drop</strong> files here or browse</span>
+                <small>{multiple ? "Choose multiple documents from your device" : "Choose a document from your device"}</small>
+            </div>
+            <button type="button" className="btn btn-primary" onClick={() => inputRef.current?.click()} disabled={disabled}>
+                {multiple ? "Add files" : "Choose file"}
+            </button>
         </div>
     );
 }
