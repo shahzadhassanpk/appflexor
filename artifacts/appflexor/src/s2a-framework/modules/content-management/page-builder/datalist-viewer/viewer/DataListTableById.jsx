@@ -1138,9 +1138,14 @@ export default function DataListTableById(props) {
     }
 
     function handleListEdit(row) {
-        let editAction = getAction(flag.actions, "edit");
+        const editAction = getAction(flag.actions, "edit") || {};
+        const listEditAction = {
+            ...editAction,
+            hyper_target: "aside",
+            aside_position: editAction.aside_position || "right",
+        };
         setMobileListFormPanel("form");
-        handleEdit(row.original, undefined, editAction);
+        handleEdit(row.original, undefined, listEditAction);
     }
 
     function handleEdit(selectedRowItem, condition, edit) {
@@ -1203,7 +1208,9 @@ export default function DataListTableById(props) {
             setFormAndModalConfig(pre => ({
                 ...pre,
                 form: selectedItem.form_key,
-                formId: selectedRowItem.id,
+                formId:
+                    selectedRowItem.id ??
+                    selectedRowItem[selectedItem.primary_key],
                 type: hyper_target,
                 aside_position: aside_position,
                 datalist_aside_width: datalist_aside_width,
@@ -1374,13 +1381,13 @@ export default function DataListTableById(props) {
                         return (
                             <div key={data?.id} className="datalist-actions-row">
                                 <div className="dropdown">
-                                    <button
+                                    <div
                                         className="s2a-kebab-btn"
                                         data-bs-toggle="dropdown"
                                         aria-expanded="false"
                                         title="Actions">
                                         <i className="fa-solid fa-ellipsis-vertical"></i>
-                                    </button>
+                                    </div>
                                     <ul className="dropdown-menu dropdown-menu-end">
                                         {/* Edit */}
                                         {hasEdit && (
@@ -2412,7 +2419,7 @@ export default function DataListTableById(props) {
                                             {checkArray(tableColumns) && (
                                                 <>
                                                     {/* {hideLabel?"hide":"show"} */}
-                                                    {!hideLabel && (
+                                                    {(!hideLabel || isListView) && (
                                                         <DatalistHeader
                                                             selectedItem={
                                                                 selectedItem
@@ -2713,7 +2720,7 @@ function DatalistHeader(_props) {
             </div>
 
             {/* ── Right: search + icon toolbar ── */}
-            {viewerBtn?.flag?.search === true && (
+            {(viewerBtn?.flag?.search === true || viewType === "list") && (
                 <div className="s2a-dl-toolbar">
                     {/* Global search — GlobalFilter renders its own icon inside */}
                     <div className="s2a-dl-search">
